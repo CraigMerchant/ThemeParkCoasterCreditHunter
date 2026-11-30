@@ -1,20 +1,20 @@
 const STATUS_LABELS = {
-  open: 'Open',
-  likely_open: 'Likely open',
-  closed: 'Closed',
-  likely_closed: 'Likely closed',
-  unknown: 'Unknown',
-  private_event: 'Private event',
-}
+  open: "Open",
+  likely_open: "Likely open",
+  closed: "Closed",
+  likely_closed: "Likely closed",
+  unknown: "Unknown",
+  private_event: "Private event",
+};
 
 const RIDE_ALL = {
-  comfortable: { label: 'Time for all of them', tone: 'ok' },
-  tight: { label: 'Tight on time', tone: 'warn' },
-  unlikely: { label: 'Unlikely to ride them all', tone: 'bad' },
-}
+  comfortable: { label: "Time for all of them", tone: "ok" },
+  tight: { label: "Tight on time", tone: "warn" },
+  unlikely: { label: "Unlikely to ride them all", tone: "bad" },
+};
 
 function Conditions({ conditions }) {
-  if (!conditions) return null
+  if (!conditions) return null;
   return (
     <div className="conditions">
       {conditions.crowdLevel != null && (
@@ -22,7 +22,8 @@ function Conditions({ conditions }) {
           <span className="crowd-bar" aria-hidden="true">
             <span style={{ width: `${conditions.crowdLevel * 10}%` }} />
           </span>
-          Crowds {conditions.crowdLevel}/10{conditions.crowdLabel ? ` · ${conditions.crowdLabel}` : ''}
+          Crowds {conditions.crowdLevel}/10
+          {conditions.crowdLabel ? ` · ${conditions.crowdLabel}` : ""}
         </span>
       )}
       {conditions.highC != null && (
@@ -30,34 +31,45 @@ function Conditions({ conditions }) {
           {Math.round(conditions.highC)}°C / {Math.round(conditions.lowC)}°C
         </span>
       )}
-      {conditions.rainChancePct != null && <span>{Math.round(conditions.rainChancePct)}% chance of rain</span>}
+      {conditions.rainChancePct != null && (
+        <span>{Math.round(conditions.rainChancePct)}% chance of rain</span>
+      )}
       <p className="conditions-summary">{conditions.summary}</p>
     </div>
-  )
+  );
 }
 
 function Stop({ stop }) {
-  const rideAll = stop.rideAll && RIDE_ALL[stop.rideAll.verdict]
-  const verified = stop.openingStatus === 'open' && stop.openingConfidence !== 'low'
+  const rideAll = stop.rideAll && RIDE_ALL[stop.rideAll.verdict];
+  const verified =
+    stop.openingStatus === "open" && stop.openingConfidence !== "low";
   return (
     <div className="stop">
       <div className="stop-head">
         <h4>{stop.parkName}</h4>
-        <span className={`badge ${verified ? 'ok' : 'warn'}`}>
+        <span className={`badge ${verified ? "ok" : "warn"}`}>
           {STATUS_LABELS[stop.openingStatus] ?? stop.openingStatus}
-          {stop.openingConfidence && stop.openingConfidence !== 'high' ? ` (${stop.openingConfidence} confidence)` : ''}
+          {stop.openingConfidence && stop.openingConfidence !== "high"
+            ? ` (${stop.openingConfidence} confidence)`
+            : ""}
         </span>
       </div>
       <p className="meta">
         {stop.hours && <span>{stop.hours}</span>}
-        {stop.driveMinutesFromPrevious != null && <span>{stop.driveMinutesFromPrevious} min drive</span>}
-        <span>{stop.newCoasters.length} new credit{stop.newCoasters.length === 1 ? '' : 's'}</span>
+        {stop.driveMinutesFromPrevious != null && (
+          <span>{stop.driveMinutesFromPrevious} min drive</span>
+        )}
+        <span>
+          {stop.newCoasters.length} new credit
+          {stop.newCoasters.length === 1 ? "" : "s"}
+        </span>
       </p>
       <Conditions conditions={stop.conditions} />
       {rideAll && (
         <p className={`ride-all ${rideAll.tone}`}>
           <strong>{rideAll.label}</strong>
-          {stop.rideAll.estMinutesNeeded != null && ` · about ${Math.round(stop.rideAll.estMinutesNeeded / 6) / 10} h needed`}
+          {stop.rideAll.estMinutesNeeded != null &&
+            ` · about ${Math.round(stop.rideAll.estMinutesNeeded / 6) / 10} h needed`}
           {stop.rideAll.note && <span> · {stop.rideAll.note}</span>}
         </p>
       )}
@@ -67,23 +79,28 @@ function Stop({ stop }) {
         ))}
       </ul>
     </div>
-  )
+  );
 }
 
 export default function Itinerary({ result }) {
-  const { itinerary, answer, usage, refusal } = result
+  const { itinerary, answer, usage, refusal } = result;
 
   if (refusal) {
-    return <p className="error">Claude declined this request{refusal.explanation ? `: ${refusal.explanation}` : '.'}</p>
+    return (
+      <p className="error">
+        Claude declined this request
+        {refusal.explanation ? `: ${refusal.explanation}` : "."}
+      </p>
+    );
   }
 
   // No structured plan came back: show Claude's text answer instead.
   if (!itinerary) {
     return (
       <section className="result">
-        <p className="answer">{answer || 'No plan was returned.'}</p>
+        <p className="answer">{answer || "No plan was returned."}</p>
       </section>
-    )
+    );
   }
 
   return (
@@ -91,7 +108,8 @@ export default function Itinerary({ result }) {
       <div className="summary">
         <h2>{itinerary.title}</h2>
         <p className="total">
-          <strong>{itinerary.totalNewCredits}</strong> new credits from {itinerary.startLocation}
+          <strong>{itinerary.totalNewCredits}</strong> new credits from{" "}
+          {itinerary.startLocation}
         </p>
         <p>{itinerary.summary}</p>
       </div>
@@ -112,7 +130,14 @@ export default function Itinerary({ result }) {
           <article className="day" key={day.dayNumber}>
             <h3>
               Day {day.dayNumber}
-              {day.date && <span className="date">{new Date(`${day.date}T12:00:00`).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })}</span>}
+              {day.date && (
+                <span className="date">
+                  {new Date(`${day.date}T12:00:00`).toLocaleDateString(
+                    undefined,
+                    { weekday: "short", day: "numeric", month: "short" },
+                  )}
+                </span>
+              )}
             </h3>
             {day.stops.map((stop) => (
               <Stop key={stop.parkId} stop={stop} />
@@ -131,11 +156,13 @@ export default function Itinerary({ result }) {
 
       {usage && (
         <p className="usage">
-          {result.model} · {usage.apiCalls} calls · {usage.inputTokens.toLocaleString()} input /{' '}
+          {result.model} · {usage.apiCalls} calls ·{" "}
+          {usage.inputTokens.toLocaleString()} input /{" "}
           {usage.outputTokens.toLocaleString()} output tokens
-          {result.promptCache && ` · ${usage.cacheReadTokens.toLocaleString()} read from cache`}
+          {result.promptCache &&
+            ` · ${usage.cacheReadTokens.toLocaleString()} read from cache`}
         </p>
       )}
     </section>
-  )
+  );
 }

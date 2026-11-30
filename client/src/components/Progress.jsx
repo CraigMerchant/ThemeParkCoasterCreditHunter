@@ -1,11 +1,11 @@
 const TOOL_LABELS = {
-  get_ride_log: 'Checking your ride log',
-  find_parks_near: 'Finding parks nearby',
-  get_coasters: 'Looking up coasters',
-  get_travel_time: 'Working out drive times',
-  check_opening: 'Checking opening days',
-  save_itinerary: 'Writing up your itinerary',
-}
+  get_ride_log: "Checking your ride log",
+  find_parks_near: "Finding parks nearby",
+  get_coasters: "Looking up coasters",
+  get_travel_time: "Working out drive times",
+  check_opening: "Checking opening days",
+  save_itinerary: "Writing up your itinerary",
+};
 
 export default function Progress({ steps, thinking, text, elapsed, onCancel }) {
   return (
@@ -14,7 +14,9 @@ export default function Progress({ steps, thinking, text, elapsed, onCancel }) {
         <span className="spinner" aria-hidden="true" />
         <strong>Planning your trip…</strong>
         <span className="elapsed">{elapsed}s</span>
-        <button type="button" className="link" onClick={onCancel}>Cancel</button>
+        <button type="button" className="link" onClick={onCancel}>
+          Cancel
+        </button>
       </div>
 
       {steps.length > 0 && (
@@ -22,10 +24,16 @@ export default function Progress({ steps, thinking, text, elapsed, onCancel }) {
           {steps.map((step) => (
             <li key={step.id} className={step.status}>
               <span className="step-icon" aria-hidden="true">
-                {step.status === 'done' ? '✓' : step.status === 'failed' ? '✕' : '…'}
+                {step.status === "done"
+                  ? "✓"
+                  : step.status === "failed"
+                    ? "✕"
+                    : "…"}
               </span>
               {TOOL_LABELS[step.name] ?? step.name}
-              {step.summary && <span className="step-summary"> · {step.summary}</span>}
+              {step.summary && (
+                <span className="step-summary"> · {step.summary}</span>
+              )}
             </li>
           ))}
         </ol>
@@ -34,5 +42,5 @@ export default function Progress({ steps, thinking, text, elapsed, onCancel }) {
       {thinking && <p className="thinking">{thinking}</p>}
       {text && <p className="answer streaming">{text}</p>}
     </section>
-  )
+  );
 }

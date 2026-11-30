@@ -1,19 +1,29 @@
-import { z } from 'zod';
-import { betaZodTool } from '@anthropic-ai/sdk/helpers/beta/zod';
-import { query } from '../../lib/db.js';
+import { z } from "zod";
+import { betaZodTool } from "@anthropic-ai/sdk/helpers/beta/zod";
+import { query } from "../../lib/db.js";
 
 export function findParksNearTool({ userId }) {
   return betaZodTool({
-    name: 'find_parks_near',
+    name: "find_parks_near",
     description:
-      'Lists operating parks within a radius of a point, nearest first, as straight-line distance. ' +
+      "Lists operating parks within a radius of a point, nearest first, as straight-line distance. " +
       "Each park includes how many operating coasters it has and how many of those are new for the user (not in their ride log). " +
-      'Use coordinates for a city or airport, e.g. Amsterdam is about 52.37, 4.90.',
+      "Use coordinates for a city or airport, e.g. Amsterdam is about 52.37, 4.90.",
     inputSchema: z.object({
       latitude: z.number().min(-90).max(90),
       longitude: z.number().min(-180).max(180),
-      radiusKm: z.number().positive().max(1500).default(250).describe('Search radius in km (default 250)'),
-      minNewCoasters: z.number().int().min(0).default(0).describe('Only parks with at least this many new coasters'),
+      radiusKm: z
+        .number()
+        .positive()
+        .max(1500)
+        .default(250)
+        .describe("Search radius in km (default 250)"),
+      minNewCoasters: z
+        .number()
+        .int()
+        .min(0)
+        .default(0)
+        .describe("Only parks with at least this many new coasters"),
       limit: z.number().int().min(1).max(100).default(30),
     }),
     run: async ({ latitude, longitude, radiusKm, minNewCoasters, limit }) => {

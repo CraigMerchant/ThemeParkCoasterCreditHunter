@@ -1,8 +1,8 @@
-import { z } from 'zod';
-import { betaZodTool } from '@anthropic-ai/sdk/helpers/beta/zod';
-import { query } from '../../lib/db.js';
+import { z } from "zod";
+import { betaZodTool } from "@anthropic-ai/sdk/helpers/beta/zod";
+import { query } from "../../lib/db.js";
 
-const THRILL_LEVELS = ['VeryLow', 'Low', 'Medium', 'High', 'VeryHigh'];
+const THRILL_LEVELS = ["VeryLow", "Low", "Medium", "High", "VeryHigh"];
 
 // How a coaster is classed for the exclude filters:
 //   kiddie: RideType says Kiddie or Junior, or ThrillLevel is VeryLow/Low
@@ -12,24 +12,48 @@ const FAMILY_SQL = `(r."RideType" ~* 'family')`;
 
 export function getCoastersTool({ userId }) {
   return betaZodTool({
-    name: 'get_coasters',
+    name: "get_coasters",
     description:
       "Gets the roller coasters at one or more parks, with stats and whether the user has already ridden each one. " +
-      'Filters: only new coasters (default), exclude kiddie/junior coasters, exclude family coasters, minimum thrill level, ' +
-      'coaster type, minimum height requirement. Only operating coasters are returned unless includeClosed is true.',
+      "Filters: only new coasters (default), exclude kiddie/junior coasters, exclude family coasters, minimum thrill level, " +
+      "coaster type, minimum height requirement. Only operating coasters are returned unless includeClosed is true.",
     inputSchema: z.object({
-      parkIds: z.array(z.number().int()).min(1).max(20).describe('Park IDs from find_parks_near'),
-      onlyNew: z.boolean().default(true).describe("Skip coasters already in the user's ride log (default true)"),
-      excludeKiddie: z.boolean().default(false).describe('Exclude kiddie and junior coasters'),
-      excludeFamily: z.boolean().default(false).describe('Exclude family coasters as well as kiddie ones'),
+      parkIds: z
+        .array(z.number().int())
+        .min(1)
+        .max(20)
+        .describe("Park IDs from find_parks_near"),
+      onlyNew: z
+        .boolean()
+        .default(true)
+        .describe(
+          "Skip coasters already in the user's ride log (default true)",
+        ),
+      excludeKiddie: z
+        .boolean()
+        .default(false)
+        .describe("Exclude kiddie and junior coasters"),
+      excludeFamily: z
+        .boolean()
+        .default(false)
+        .describe("Exclude family coasters as well as kiddie ones"),
       minThrillLevel: z.enum(THRILL_LEVELS).optional(),
-      coasterType: z.enum(['Steel', 'Wooden', 'Hybrid']).optional(),
-      minHeightRequirementCm: z.number().int().min(0).max(200).optional()
-        .describe('Only coasters whose rider height requirement is at least this'),
+      coasterType: z.enum(["Steel", "Wooden", "Hybrid"]).optional(),
+      minHeightRequirementCm: z
+        .number()
+        .int()
+        .min(0)
+        .max(200)
+        .optional()
+        .describe(
+          "Only coasters whose rider height requirement is at least this",
+        ),
       includeClosed: z.boolean().default(false),
     }),
     run: async (input) => {
-      const minThrillIdx = input.minThrillLevel ? THRILL_LEVELS.indexOf(input.minThrillLevel) : null;
+      const minThrillIdx = input.minThrillLevel
+        ? THRILL_LEVELS.indexOf(input.minThrillLevel)
+        : null;
       const rows = await query(
         `SELECT r."ID" AS "rideId", r."Name" AS name, p."ID" AS "parkId", p."Name" AS park,
                 r."RideType" AS "rideType", r."CoasterType" AS "coasterType", r."ThrillLevel" AS "thrillLevel",

@@ -1,10 +1,10 @@
-import { z } from 'zod';
-import { betaZodTool } from '@anthropic-ai/sdk/helpers/beta/zod';
-import { query } from '../../lib/db.js';
-import { assertNotPast } from '../../lib/dates.js';
+import { z } from "zod";
+import { betaZodTool } from "@anthropic-ai/sdk/helpers/beta/zod";
+import { query } from "../../lib/db.js";
+import { assertNotPast } from "../../lib/dates.js";
 
 const MAX_DAYS = 21;
-const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD');
+const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD");
 
 // For each park and day, the best answer we have, in this order:
 //   1. ParkSchedules  - published hours (only a few weeks ahead)       -> source "schedule"
@@ -24,38 +24,62 @@ function minutesPerCoaster(crowdLevel) {
   return 75;
 }
 
-const CROWD_LABELS = { 1: 'very quiet', 2: 'very quiet', 3: 'quiet', 4: 'quiet', 5: 'moderate', 6: 'moderate', 7: 'busy', 8: 'busy', 9: 'very busy', 10: 'peak' };
+const CROWD_LABELS = {
+  1: "very quiet",
+  2: "very quiet",
+  3: "quiet",
+  4: "quiet",
+  5: "moderate",
+  6: "moderate",
+  7: "busy",
+  8: "busy",
+  9: "very busy",
+  10: "peak",
+};
 
 function weatherFlags(w) {
   const flags = [];
-  if (w.rainChancePct >= 50) flags.push('rain likely');
-  if (w.heavyRainChancePct >= 15) flags.push('heavy rain risk (some coasters may pause)');
-  if (w.hotDayChancePct >= 30 || w.highC >= 28) flags.push('hot');
-  if (w.highC <= 8) flags.push('cold');
-  if (w.windKph != null && w.windKph >= 30) flags.push('windy (tall coasters may close in high wind)');
+  if (w.rainChancePct >= 50) flags.push("rain likely");
+  if (w.heavyRainChancePct >= 15)
+    flags.push("heavy rain risk (some coasters may pause)");
+  if (w.hotDayChancePct >= 30 || w.highC >= 28) flags.push("hot");
+  if (w.highC <= 8) flags.push("cold");
+  if (w.windKph != null && w.windKph >= 30)
+    flags.push("windy (tall coasters may close in high wind)");
   return flags;
 }
 
 function shapeDay(row) {
   const {
-    avgHighC, avgLowC, rainDayPct, heavyRainDayPct, hotDayPct, sunshineHours, windKph, crowdLevel, ...day
-  } = row;
-  const weather = avgHighC == null ? null : {
-    highC: avgHighC,
-    lowC: avgLowC,
-    rainChancePct: Math.round(rainDayPct),
-    heavyRainChancePct: Math.round(heavyRainDayPct),
-    hotDayChancePct: Math.round(hotDayPct),
+    avgHighC,
+    avgLowC,
+    rainDayPct,
+    heavyRainDayPct,
+    hotDayPct,
     sunshineHours,
     windKph,
-    basis: 'climate average for this day of the year',
-  };
+    crowdLevel,
+    ...day
+  } = row;
+  const weather =
+    avgHighC == null
+      ? null
+      : {
+          highC: avgHighC,
+          lowC: avgLowC,
+          rainChancePct: Math.round(rainDayPct),
+          heavyRainChancePct: Math.round(heavyRainDayPct),
+          hotDayChancePct: Math.round(hotDayPct),
+          sunshineHours,
+          windKph,
+          basis: "climate average for this day of the year",
+        };
   if (weather) weather.flags = weatherFlags(weather);
   return {
     ...day,
     crowd: {
       level: crowdLevel,
-      label: CROWD_LABELS[crowdLevel] ?? 'unknown',
+      label: CROWD_LABELS[crowdLevel] ?? "unknown",
       estMinutesPerCoaster: minutesPerCoaster(crowdLevel),
     },
     weather,
@@ -64,13 +88,13 @@ function shapeDay(row) {
 
 export function checkOpeningTool() {
   return betaZodTool({
-    name: 'check_opening',
+    name: "check_opening",
     description:
       `Checks whether parks are open on each day of a date range (up to ${MAX_DAYS} days). ` +
-      'Each day has a status: open, closed, likely_open, likely_closed, unknown or private_event; a source ' +
+      "Each day has a status: open, closed, likely_open, likely_closed, unknown or private_event; a source " +
       '("schedule" = published hours, "calendar" = prediction with a confidence level); opening hours when known; ' +
-      'a predicted crowd level from 1 to 10 with a rough estMinutesPerCoaster (queue + ride) for judging how many ' +
-      'coasters fit in the day; and the likely weather from climate averages (high/low, rain chance, heat, wind, ' +
+      "a predicted crowd level from 1 to 10 with a rough estMinutesPerCoaster (queue + ride) for judging how many " +
+      "coasters fit in the day; and the likely weather from climate averages (high/low, rain chance, heat, wind, " +
       'with flags like "rain likely" or "windy"). Treat likely_open with low confidence as unverified.',
     inputSchema: z.object({
       parkIds: z.array(z.number().int()).min(1).max(20),
@@ -78,10 +102,12 @@ export function checkOpeningTool() {
       endDate: isoDate,
     }),
     run: async ({ parkIds, startDate, endDate }) => {
-      assertNotPast(startDate, 'startDate');
+      assertNotPast(startDate, "startDate");
       const days = (Date.parse(endDate) - Date.parse(startDate)) / 86400000 + 1;
       if (!(days >= 1 && days <= MAX_DAYS)) {
-        throw new Error(`endDate must be on or after startDate and the range at most ${MAX_DAYS} days`);
+        throw new Error(
+          `endDate must be on or after startDate and the range at most ${MAX_DAYS} days`,
+        );
       }
 
       const rows = await query(

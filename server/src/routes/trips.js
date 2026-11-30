@@ -1,10 +1,10 @@
-import { Router } from 'express';
-import { z } from 'zod';
-import rateLimit from 'express-rate-limit';
-import { planTrip } from '../agent/tripPlanner.js';
-import { checkTopic } from '../agent/topicGuard.js';
-import { errorCode, publicErrorMessage } from '../lib/errors.js';
-import { LIMITS } from '../agent/limits.js';
+import { Router } from "express";
+import { z } from "zod";
+import rateLimit from "express-rate-limit";
+import { planTrip } from "../agent/tripPlanner.js";
+import { checkTopic } from "../agent/topicGuard.js";
+import { errorCode, publicErrorMessage } from "../lib/errors.js";
+import { LIMITS } from "../agent/limits.js";
 
 const router = Router();
 
@@ -16,9 +16,13 @@ router.use(
   rateLimit({
     windowMs: Number(process.env.PLAN_RATE_WINDOW_MINUTES || 15) * 60 * 1000,
     limit: Number(process.env.PLAN_RATE_LIMIT || 10),
-    standardHeaders: 'draft-8',
+    standardHeaders: "draft-8",
     legacyHeaders: false,
-    message: { error: "You've planned a lot of trips in a short time. Please wait a few minutes and try again.", code: 'rate_limited' },
+    message: {
+      error:
+        "You've planned a lot of trips in a short time. Please wait a few minutes and try again.",
+      code: "rate_limited",
+    },
   }),
 );
 
@@ -26,8 +30,14 @@ const PlanTripBody = z.object({
   query: z
     .string()
     .trim()
-    .min(10, 'Tell us a bit more about your trip: where you are going and when.')
-    .max(MAX_QUERY_LENGTH, `Please keep your request under ${MAX_QUERY_LENGTH} characters.`),
+    .min(
+      10,
+      "Tell us a bit more about your trip: where you are going and when.",
+    )
+    .max(
+      MAX_QUERY_LENGTH,
+      `Please keep your request under ${MAX_QUERY_LENGTH} characters.`,
+    ),
   // Until auth exists, the caller can name the user; otherwise DEFAULT_USER_ID is used.
   userId: z.uuid().optional(),
 });
@@ -38,12 +48,23 @@ async function readRequest(req, res) {
   const parsed = PlanTripBody.safeParse(req.body);
   if (!parsed.success) {
     const first = parsed.error.issues[0];
-    res.status(400).json({ error: first?.message ?? 'Invalid request', code: 'invalid_request', details: parsed.error.issues });
+    res
+      .status(400)
+      .json({
+        error: first?.message ?? "Invalid request",
+        code: "invalid_request",
+        details: parsed.error.issues,
+      });
     return null;
   }
   const userId = parsed.data.userId ?? process.env.DEFAULT_USER_ID;
   if (!userId) {
-    res.status(400).json({ error: 'userId is required (or set DEFAULT_USER_ID)', code: 'invalid_request' });
+    res
+      .status(400)
+      .json({
+        error: "userId is required (or set DEFAULT_USER_ID)",
+        code: "invalid_request",
+      });
     return null;
   }
 
@@ -53,17 +74,22 @@ async function readRequest(req, res) {
   } catch (err) {
     // Fail closed: if we can't check the request, don't run the planner.
     console.error(err);
-    res.status(503).json({ error: "We couldn't check your request just now. Please try again.", code: 'guard_unavailable' });
+    res
+      .status(503)
+      .json({
+        error: "We couldn't check your request just now. Please try again.",
+        code: "guard_unavailable",
+      });
     return null;
   }
   if (!verdict.onTopic) {
-    res.status(422).json({ error: verdict.reason, code: 'off_topic' });
+    res.status(422).json({ error: verdict.reason, code: "off_topic" });
     return null;
   }
   if (verdict.tripDays != null && verdict.tripDays > LIMITS.maxTripDays) {
     res.status(422).json({
       error: `Credit Hunter can plan trips of up to ${LIMITS.maxTripDays} days. Try planning a shorter stretch of your trip.`,
-      code: 'trip_too_long',
+      code: "trip_too_long",
     });
     return null;
   }
@@ -72,7 +98,7 @@ async function readRequest(req, res) {
 }
 
 // POST /api/trips/plan  { "query": "I've got 4 days in May..." }
-router.post('/plan', async (req, res, next) => {
+router.post("/plan", async (req, res, next) => {
   const request = await readRequest(req, res);
   if (!request) return;
   const { userId } = request;
@@ -88,27 +114,28 @@ router.post('/plan', async (req, res, next) => {
 // POST /api/trips/plan/stream  same body, answers with server-sent events:
 //   thinking {delta}, text {delta}, tool_call {name}, tool_start {name, input},
 //   tool_end {name, ok, summary}, done {result}, error {error}
-router.post('/plan/stream', async (req, res) => {
+router.post("/plan/stream", async (req, res) => {
   const request = await readRequest(req, res);
   if (!request) return;
 
   res.writeHead(200, {
-    'Content-Type': 'text/event-stream',
-    'Cache-Control': 'no-cache, no-transform',
-    Connection: 'keep-alive',
-    'X-Accel-Buffering': 'no',
+    "Content-Type": "text/event-stream",
+    "Cache-Control": "no-cache, no-transform",
+    Connection: "keep-alive",
+    "X-Accel-Buffering": "no",
   });
   res.flushHeaders();
 
   const send = (event, data) => {
-    if (!res.writableEnded) res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
+    if (!res.writableEnded)
+      res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
   };
   // Comment lines keep proxies from closing an idle connection.
-  const heartbeat = setInterval(() => res.write(': ping\n\n'), 15000);
+  const heartbeat = setInterval(() => res.write(": ping\n\n"), 15000);
 
   // Stop calling Claude if the browser goes away.
   const controller = new AbortController();
-  res.on('close', () => controller.abort());
+  res.on("close", () => controller.abort());
 
   try {
     const result = await planTrip(request.query, {
@@ -116,11 +143,11 @@ router.post('/plan/stream', async (req, res) => {
       onEvent: send,
       signal: controller.signal,
     });
-    send('done', { result });
+    send("done", { result });
   } catch (err) {
     if (!controller.signal.aborted) {
       console.error(err);
-      send('error', { error: publicErrorMessage(err), code: errorCode(err) });
+      send("error", { error: publicErrorMessage(err), code: errorCode(err) });
     }
   } finally {
     clearInterval(heartbeat);

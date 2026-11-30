@@ -7,6 +7,8 @@
     "server": "npm --prefix server run dev",
     "client": "npm --prefix client run dev",
     "build": "npm --prefix client run build",
-    "start": "npm --prefix server start"
+    "start": "npm --prefix server start",
+    "test": "npm --prefix server test",
+    "test:db:setup": "npm --prefix server run test:db:setup"
   }
 }

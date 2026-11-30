@@ -1,7 +1,17 @@
-import { anthropic, CLAUDE_MODEL, CLAUDE_EFFORT, PROMPT_CACHE } from '../lib/anthropic.js';
-import { createTools } from './tools/index.js';
-import { todayIso } from '../lib/dates.js';
-import { LIMITS, LIMIT_MESSAGES, PlanLimitError, estimateCostUsd } from './limits.js';
+import {
+  anthropic,
+  CLAUDE_MODEL,
+  CLAUDE_EFFORT,
+  PROMPT_CACHE,
+} from "../lib/anthropic.js";
+import { createTools } from "./tools/index.js";
+import { todayIso } from "../lib/dates.js";
+import {
+  LIMITS,
+  LIMIT_MESSAGES,
+  PlanLimitError,
+  estimateCostUsd,
+} from "./limits.js";
 
 // Kept constant so it can be prompt-cached once it grows.
 const SYSTEM_PROMPT = `You are Credit Hunter, a trip planner for roller coaster enthusiasts.
@@ -25,21 +35,23 @@ Scope: you only plan theme park and roller coaster trips. If the request is abou
 
 After saving, reply with a short readable summary of the plan.`;
 
-
 // One-line summary of a tool result for progress updates.
 function summarizeResult(name, raw) {
   try {
     const data = JSON.parse(raw);
-    if (name === 'get_ride_log') return `${data.count} credits in your log`;
-    if (name === 'find_parks_near') return `${data.count} parks found`;
-    if (name === 'get_coasters') return `${data.count} coasters`;
-    if (name === 'check_opening') return `${data.days.length} park-days checked`;
-    if (name === 'get_travel_time') return `${data.legs.length} routes (${data.source})`;
-    if (name === 'save_itinerary') return `${data.totalNewCredits} new credits planned`;
+    if (name === "get_ride_log") return `${data.count} credits in your log`;
+    if (name === "find_parks_near") return `${data.count} parks found`;
+    if (name === "get_coasters") return `${data.count} coasters`;
+    if (name === "check_opening")
+      return `${data.days.length} park-days checked`;
+    if (name === "get_travel_time")
+      return `${data.legs.length} routes (${data.source})`;
+    if (name === "save_itinerary")
+      return `${data.totalNewCredits} new credits planned`;
   } catch {
     // fall through
   }
-  return 'done';
+  return "done";
 }
 
 // Wrap each tool so we can report when it runs and what it returned.
@@ -47,13 +59,21 @@ function withProgress(tools, onEvent) {
   return tools.map((tool) => ({
     ...tool,
     run: async (input, context) => {
-      onEvent('tool_start', { name: tool.name, input });
+      onEvent("tool_start", { name: tool.name, input });
       try {
         const result = await tool.run(input, context);
-        onEvent('tool_end', { name: tool.name, ok: true, summary: summarizeResult(tool.name, result) });
+        onEvent("tool_end", {
+          name: tool.name,
+          ok: true,
+          summary: summarizeResult(tool.name, result),
+        });
         return result;
       } catch (err) {
-        onEvent('tool_end', { name: tool.name, ok: false, summary: err.message });
+        onEvent("tool_end", {
+          name: tool.name,
+          ok: false,
+          summary: err.message,
+        });
         throw err;
       }
     },
@@ -70,9 +90,14 @@ function withProgress(tools, onEvent) {
  * @param {AbortSignal} [options.signal] cancels the run (e.g. the client went away)
  */
 export async function planTrip(query, { userId, onEvent, signal }) {
-  const streaming = typeof onEvent === 'function';
+  const streaming = typeof onEvent === "function";
   let itinerary = null;
-  let tools = createTools({ userId, onSave: (plan) => { itinerary = plan; } });
+  let tools = createTools({
+    userId,
+    onSave: (plan) => {
+      itinerary = plan;
+    },
+  });
   if (streaming) tools = withProgress(tools, onEvent);
 
   const params = {
@@ -82,21 +107,27 @@ export async function planTrip(query, { userId, onEvent, signal }) {
     // (tools render first), and the top-level cache_control caches each turn of
     // the conversation as the tool loop grows it.
     system: PROMPT_CACHE
-      ? [{ type: 'text', text: SYSTEM_PROMPT, cache_control: { type: 'ephemeral' } }]
+      ? [
+          {
+            type: "text",
+            text: SYSTEM_PROMPT,
+            cache_control: { type: "ephemeral" },
+          },
+        ]
       : SYSTEM_PROMPT,
-    ...(PROMPT_CACHE && { cache_control: { type: 'ephemeral' } }),
+    ...(PROMPT_CACHE && { cache_control: { type: "ephemeral" } }),
     // Summarized thinking gives the user something to read while Claude works.
-    thinking: { type: 'adaptive', display: 'summarized' },
+    thinking: { type: "adaptive", display: "summarized" },
     // task_budget tells Claude how many tokens it has for the whole plan, so it
     // paces itself and wraps up instead of exploring forever.
     output_config: {
       effort: CLAUDE_EFFORT,
-      task_budget: { type: 'tokens', total: LIMITS.taskBudgetTokens },
+      task_budget: { type: "tokens", total: LIMITS.taskBudgetTokens },
     },
     // server-side-fallback: if the model declines on a safety classifier, the API
     // retries on a fallback model.
-    betas: ['server-side-fallback-2026-07-01', 'task-budgets-2026-03-13'],
-    fallbacks: 'default',
+    betas: ["server-side-fallback-2026-07-01", "task-budgets-2026-03-13"],
+    fallbacks: "default",
     max_iterations: LIMITS.maxIterations,
     stream: streaming,
     tools,
@@ -104,10 +135,10 @@ export async function planTrip(query, { userId, onEvent, signal }) {
     // tools + system prefix stays identical from day to day.
     messages: [
       {
-        role: 'user',
+        role: "user",
         content: [
-          { type: 'text', text: `Today's date is ${todayIso()}.` },
-          { type: 'text', text: query },
+          { type: "text", text: `Today's date is ${todayIso()}.` },
+          { type: "text", text: query },
         ],
       },
     ],
@@ -116,20 +147,34 @@ export async function planTrip(query, { userId, onEvent, signal }) {
   // Hard stops: a wall-clock timeout (plus the caller's own cancel signal) and
   // an estimated-cost ceiling checked after every Claude call.
   const timeoutSignal = AbortSignal.timeout(LIMITS.timeoutSeconds * 1000);
-  const runSignal = signal ? AbortSignal.any([signal, timeoutSignal]) : timeoutSignal;
+  const runSignal = signal
+    ? AbortSignal.any([signal, timeoutSignal])
+    : timeoutSignal;
 
   // Each loop iteration is a separate API call, so add up usage across them.
-  const usage = { inputTokens: 0, outputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0, apiCalls: 0, estCostUsd: 0 };
+  const usage = {
+    inputTokens: 0,
+    outputTokens: 0,
+    cacheReadTokens: 0,
+    cacheWriteTokens: 0,
+    apiCalls: 0,
+    estCostUsd: 0,
+  };
   let message;
   let stoppedBy = null;
   try {
-    for await (const step of anthropic.beta.messages.toolRunner(params, { signal: runSignal })) {
+    for await (const step of anthropic.beta.messages.toolRunner(params, {
+      signal: runSignal,
+    })) {
       if (streaming) {
-        step.on('thinking', (delta) => onEvent('thinking', { delta }));
-        step.on('text', (delta) => onEvent('text', { delta }));
-        step.on('streamEvent', (event) => {
-          if (event.type === 'content_block_start' && event.content_block.type === 'tool_use') {
-            onEvent('tool_call', { name: event.content_block.name });
+        step.on("thinking", (delta) => onEvent("thinking", { delta }));
+        step.on("text", (delta) => onEvent("text", { delta }));
+        step.on("streamEvent", (event) => {
+          if (
+            event.type === "content_block_start" &&
+            event.content_block.type === "tool_use"
+          ) {
+            onEvent("tool_call", { name: event.content_block.name });
           }
         });
         message = await step.finalMessage();
@@ -144,45 +189,57 @@ export async function planTrip(query, { userId, onEvent, signal }) {
       usage.estCostUsd = estimateCostUsd(message.model, usage);
 
       // Never stop on the call that saves the plan, or the finished work is lost.
-      const savingPlan = message.content.some((b) => b.type === 'tool_use' && b.name === 'save_itinerary');
-      if (!savingPlan && usage.estCostUsd != null && usage.estCostUsd >= LIMITS.maxCostUsd && message.stop_reason === 'tool_use') {
-        stoppedBy = 'cost';
+      const savingPlan = message.content.some(
+        (b) => b.type === "tool_use" && b.name === "save_itinerary",
+      );
+      if (
+        !savingPlan &&
+        usage.estCostUsd != null &&
+        usage.estCostUsd >= LIMITS.maxCostUsd &&
+        message.stop_reason === "tool_use"
+      ) {
+        stoppedBy = "cost";
         break; // leaving the loop stops the runner before the next Claude call
       }
-      if (usage.apiCalls >= LIMITS.maxIterations && message.stop_reason === 'tool_use') {
-        stoppedBy = 'iterations';
+      if (
+        usage.apiCalls >= LIMITS.maxIterations &&
+        message.stop_reason === "tool_use"
+      ) {
+        stoppedBy = "iterations";
       }
     }
   } catch (err) {
     if (timeoutSignal.aborted && !signal?.aborted) {
-      throw new PlanLimitError('timeout', LIMIT_MESSAGES.timeout);
+      throw new PlanLimitError("timeout", LIMIT_MESSAGES.timeout);
     }
     throw err;
   }
 
   // The runner can end quietly when its signal fires, so check after the loop too.
   if (timeoutSignal.aborted && !signal?.aborted && !itinerary) {
-    throw new PlanLimitError('timeout', LIMIT_MESSAGES.timeout);
+    throw new PlanLimitError("timeout", LIMIT_MESSAGES.timeout);
   }
-  if (signal?.aborted) throw signal.reason ?? new Error('Cancelled');
+  if (signal?.aborted) throw signal.reason ?? new Error("Cancelled");
 
   // Out of budget before a plan was saved: nothing useful to return.
   if (stoppedBy && !itinerary) {
     throw new PlanLimitError(stoppedBy, LIMIT_MESSAGES[stoppedBy]);
   }
-  if (usage.estCostUsd != null) usage.estCostUsd = Math.round(usage.estCostUsd * 10000) / 10000;
+  if (usage.estCostUsd != null)
+    usage.estCostUsd = Math.round(usage.estCostUsd * 10000) / 10000;
 
   const answer = message.content
-    .filter((block) => block.type === 'text')
+    .filter((block) => block.type === "text")
     .map((block) => block.text)
-    .join('\n')
+    .join("\n")
     .trim();
 
   return {
     answer,
     itinerary,
     stopReason: message.stop_reason,
-    refusal: message.stop_reason === 'refusal' ? message.stop_details ?? null : null,
+    refusal:
+      message.stop_reason === "refusal" ? (message.stop_details ?? null) : null,
     model: message.model,
     promptCache: PROMPT_CACHE,
     limitReached: stoppedBy,

@@ -1,0 +1,34 @@
+// Import this first in every test file. It points the app at the test
+// database and a fake Claude server before any app module loads.
+import { createFakeClaude } from "./fakeClaude.js";
+
+const source = process.env.DATABASE_URL;
+let testUrl = process.env.TEST_DATABASE_URL;
+if (!testUrl && source) {
+  const u = new URL(source);
+  u.pathname = `${u.pathname}_test`;
+  testUrl = u.toString();
+}
+if (!testUrl || !new URL(testUrl).pathname.endsWith("_test")) {
+  throw new Error(
+    "Tests need a database whose name ends in _test. Run `npm run test:db:setup` first.",
+  );
+}
+process.env.DATABASE_URL = testUrl;
+
+// Everything is set synchronously, before the await below: other modules can
+// start loading while this one waits, and they must already see these values
+// (above all, never the real API key or the real Claude address).
+const fakePort = 41000 + (process.pid % 4000);
+process.env.ANTHROPIC_BASE_URL = `http://127.0.0.1:${fakePort}`;
+process.env.ANTHROPIC_API_KEY = "test-key";
+delete process.env.ANTHROPIC_AUTH_TOKEN;
+process.env.CLAUDE_MODEL = "claude-sonnet-5-5";
+process.env.GUARD_MODEL = "claude-haiku-5-5";
+process.env.CLAUDE_PROMPT_CACHE = "true";
+process.env.PLAN_RATE_LIMIT = process.env.PLAN_RATE_LIMIT_TEST || "1000";
+process.env.OSRM_URL = "http://osrm.test";
+process.env.DEFAULT_USER_ID = "11111111-1111-4111-8111-111111111111";
+
+export const fakeClaude = createFakeClaude();
+await fakeClaude.start(fakePort);

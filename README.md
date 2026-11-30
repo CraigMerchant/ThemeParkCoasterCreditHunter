@@ -35,6 +35,23 @@ npm run client   # app on http://localhost:5174
 
 In dev, Vite forwards `/api` to the API, so there's no CORS setup. To point the app at a different API, set `VITE_API_URL`. `npm run build` builds the client and `npm start` runs the API without watching.
 
+## Tests
+
+```bash
+npm run test:db:setup   # once, and again after schema changes
+npm test
+```
+
+`test:db:setup` creates `theme_park_rides_test` (or `TEST_DATABASE_URL`) with the main database's schema and no data. It refuses to touch any database whose name doesn't end in `_test`.
+
+The suite (`server/test/`, Node's built-in test runner) never spends Claude credits or touches real data:
+
+- Claude is replaced by a local fake server (`test/helpers/fakeClaude.js`) that replays scripted replies, streamed or not, and records every request.
+- Each database test seeds a small known world (`test/helpers/db.js`) inside a transaction and rolls it back afterwards.
+- OSRM is replaced by a stubbed `fetch`.
+
+What's covered: every tool and its filters and edge cases (`tools.test.js`), the topic guard (`guard.test.js`), the planner loop with its request settings, tool errors and limits (`planner.test.js`), both endpoints including streaming and every guardrail (`routes.test.js`), rate limiting (`rateLimit.test.js`), and dates, cost estimates and error mapping (`unit.test.js`).
+
 ## Guardrails
 
 Before any planning, each request goes through three checks:

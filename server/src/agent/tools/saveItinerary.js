@@ -1,63 +1,91 @@
-import { z } from 'zod';
-import { betaZodTool } from '@anthropic-ai/sdk/helpers/beta/zod';
-import { assertNotPast } from '../../lib/dates.js';
+import { z } from "zod";
+import { betaZodTool } from "@anthropic-ai/sdk/helpers/beta/zod";
+import { assertNotPast } from "../../lib/dates.js";
 
 export const ItinerarySchema = z.object({
-  title: z.string().describe('Short title, e.g. "4 days of new credits from Amsterdam"'),
-  summary: z.string().describe('Two or three sentences on the plan'),
+  title: z
+    .string()
+    .describe('Short title, e.g. "4 days of new credits from Amsterdam"'),
+  summary: z.string().describe("Two or three sentences on the plan"),
   startLocation: z.string(),
   totalNewCredits: z.number().int().min(0),
-  days: z.array(
-    z.object({
-      dayNumber: z.number().int().min(1),
-      date: z.string().nullable().describe('YYYY-MM-DD, or null if the user gave no exact dates'),
-      stops: z.array(
-        z.object({
-          parkId: z.number().int(),
-          parkName: z.string(),
-          openingStatus: z.string().describe('From check_opening, e.g. open or likely_open'),
-          openingConfidence: z.string().nullable(),
-          hours: z.string().nullable().describe('e.g. "10:00-18:00", or null if unknown'),
-          driveMinutesFromPrevious: z.number().int().nullable(),
-          conditions: z.object({
-            crowdLevel: z.number().int().min(1).max(10).nullable(),
-            crowdLabel: z.string().nullable().describe('e.g. quiet, busy, peak'),
-            highC: z.number().nullable(),
-            lowC: z.number().nullable(),
-            rainChancePct: z.number().nullable(),
-            summary: z.string().describe('One line on what the day will likely be like, e.g. "Mild, 18°C, 40% chance of rain, busy Saturday"'),
+  days: z
+    .array(
+      z.object({
+        dayNumber: z.number().int().min(1),
+        date: z
+          .string()
+          .nullable()
+          .describe("YYYY-MM-DD, or null if the user gave no exact dates"),
+        stops: z.array(
+          z.object({
+            parkId: z.number().int(),
+            parkName: z.string(),
+            openingStatus: z
+              .string()
+              .describe("From check_opening, e.g. open or likely_open"),
+            openingConfidence: z.string().nullable(),
+            hours: z
+              .string()
+              .nullable()
+              .describe('e.g. "10:00-18:00", or null if unknown'),
+            driveMinutesFromPrevious: z.number().int().nullable(),
+            conditions: z.object({
+              crowdLevel: z.number().int().min(1).max(10).nullable(),
+              crowdLabel: z
+                .string()
+                .nullable()
+                .describe("e.g. quiet, busy, peak"),
+              highC: z.number().nullable(),
+              lowC: z.number().nullable(),
+              rainChancePct: z.number().nullable(),
+              summary: z
+                .string()
+                .describe(
+                  'One line on what the day will likely be like, e.g. "Mild, 18°C, 40% chance of rain, busy Saturday"',
+                ),
+            }),
+            rideAll: z.object({
+              verdict: z
+                .enum(["comfortable", "tight", "unlikely"])
+                .describe("Can the user ride all the new coasters here today?"),
+              estMinutesNeeded: z.number().int().nullable(),
+              note: z
+                .string()
+                .describe("Why, and what to prioritise if it is tight"),
+            }),
+            newCoasters: z.array(
+              z.object({ rideId: z.number().int(), name: z.string() }),
+            ),
           }),
-          rideAll: z.object({
-            verdict: z.enum(['comfortable', 'tight', 'unlikely']).describe('Can the user ride all the new coasters here today?'),
-            estMinutesNeeded: z.number().int().nullable(),
-            note: z.string().describe('Why, and what to prioritise if it is tight'),
-          }),
-          newCoasters: z.array(
-            z.object({ rideId: z.number().int(), name: z.string() }),
-          ),
-        }),
-      ),
-      notes: z.string().nullable(),
-    }),
-  ).min(1),
-  warnings: z.array(z.string()).describe('Unverified opening days, long drives, data gaps'),
+        ),
+        notes: z.string().nullable(),
+      }),
+    )
+    .min(1),
+  warnings: z
+    .array(z.string())
+    .describe("Unverified opening days, long drives, data gaps"),
 });
 
 // Captures the final plan. For now it is returned in the API response rather
 // than written to the database.
 export function saveItineraryTool({ onSave }) {
   return betaZodTool({
-    name: 'save_itinerary',
+    name: "save_itinerary",
     description:
-      'Saves the final trip plan as structured JSON. Call it exactly once, after the plan is complete, ' +
-      'using only park and ride IDs that came from the other tools.',
+      "Saves the final trip plan as structured JSON. Call it exactly once, after the plan is complete, " +
+      "using only park and ride IDs that came from the other tools.",
     inputSchema: ItinerarySchema,
     run: async (itinerary) => {
       for (const day of itinerary.days) {
         if (day.date) assertNotPast(day.date, `Day ${day.dayNumber} date`);
       }
       onSave(itinerary);
-      return JSON.stringify({ saved: true, totalNewCredits: itinerary.totalNewCredits });
+      return JSON.stringify({
+        saved: true,
+        totalNewCredits: itinerary.totalNewCredits,
+      });
     },
   });
 }
