@@ -25,7 +25,7 @@ Work the problem with your tools rather than from memory:
 5. get_travel_time between the start point and the parks you are considering, so each day is realistic.
 6. save_itinerary once with the final plan.
 
-Dates: trips are always in the future. The user's message starts with today's date. A month or date without a year means its next occurrence after today (in November, "May" means next May). Never plan dates before today.
+Dates: trips are always in the future. The user's message starts with today's date and, when they named a month, the exact trip window worked out for them. Pick the trip dates inside that window and never before today. With no window, a date without a year means its next occurrence after today.
 
 Day conditions: check_opening also gives each park-day's likely weather (climate averages) and predicted crowd level with estMinutesPerCoaster. For every stop, record the conditions and judge whether the user can ride all its new coasters: compare new coasters x estMinutesPerCoaster with the time at the park (opening hours, or about 9 hours if unknown, minus travel). Say "comfortable", "tight" or "unlikely", and when it's not comfortable, say what to ride first (headliners and low-capacity rides early). Remember rain and high wind can pause coasters. Prefer quieter, drier days when there's a choice, and add a warning for days that are tight, unlikely, very busy or likely wet.
 
@@ -69,15 +69,28 @@ function withProgress(tools, onEvent) {
         });
         return result;
       } catch (err) {
+        // Claude sees the full error and usually corrects itself on the next
+        // step, so the user just sees that it's adjusting, not the raw error.
         onEvent("tool_end", {
           name: tool.name,
           ok: false,
-          summary: err.message,
+          summary: "adjusting and trying again",
         });
         throw err;
       }
     },
   }));
+}
+
+// The date facts Claude plans with: today, plus the resolved trip window.
+export function dateContext(tripWindow, today = todayIso()) {
+  const lines = [`Today's date is ${today}.`];
+  if (tripWindow) {
+    lines.push(
+      `Trip window: ${tripWindow.label}, ${tripWindow.start} to ${tripWindow.end}. Choose the trip dates inside this window.`,
+    );
+  }
+  return lines.join("\n");
 }
 
 /**
@@ -87,9 +100,11 @@ function withProgress(tools, onEvent) {
  * @param {string} options.userId whose ride log to plan against
  * @param {(event: string, data: object) => void} [options.onEvent] when given, the
  *   run streams and reports progress: thinking, text, tool_start, tool_end
+ * @param {{ start: string, end: string, label: string }} [options.tripWindow] the
+ *   month the user named, resolved to real future dates (see resolveTripWindow)
  * @param {AbortSignal} [options.signal] cancels the run (e.g. the client went away)
  */
-export async function planTrip(query, { userId, onEvent, signal }) {
+export async function planTrip(query, { userId, tripWindow, onEvent, signal }) {
   const streaming = typeof onEvent === "function";
   let itinerary = null;
   let tools = createTools({
@@ -137,7 +152,7 @@ export async function planTrip(query, { userId, onEvent, signal }) {
       {
         role: "user",
         content: [
-          { type: "text", text: `Today's date is ${todayIso()}.` },
+          { type: "text", text: dateContext(tripWindow) },
           { type: "text", text: query },
         ],
       },

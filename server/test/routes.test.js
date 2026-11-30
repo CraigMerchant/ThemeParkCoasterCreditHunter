@@ -9,6 +9,7 @@ import {
 } from "./helpers/fakeClaude.js";
 import { validPlan } from "./helpers/fixtures.js";
 import { startApp, readEvents } from "./helpers/server.js";
+import { resolveTripWindow, todayIso } from "../src/lib/dates.js";
 import {
   beginTestTransaction,
   rollbackTestTransaction,
@@ -135,6 +136,25 @@ describe("POST /api/trips/plan", () => {
     assert.equal(body.itinerary.days.length, 1);
     assert.equal(body.usage.apiCalls, 3);
     assert.equal(body.promptCache, true);
+  });
+
+  it("resolves a bare month to its next occurrence and gives Claude the window", async () => {
+    fakeClaude.push(
+      verdict(true, "A park trip.", 4, 5, null),
+      messageReply([{ text: "Planned." }]),
+    );
+    await api.post("/api/trips/plan", {
+      query: "I've got 4 days in May, flying into Amsterdam.",
+    });
+    const dateBlock = fakeClaude.requests[1].body.messages[0].content[0].text;
+    const expected = resolveTripWindow({ month: 5 });
+    assert.ok(
+      dateBlock.includes(
+        `Trip window: May ${expected.year}, ${expected.start} to ${expected.end}`,
+      ),
+      dateBlock,
+    );
+    assert.ok(expected.start >= todayIso(), "the window is never in the past");
   });
 
   it("hides Claude error details", async () => {

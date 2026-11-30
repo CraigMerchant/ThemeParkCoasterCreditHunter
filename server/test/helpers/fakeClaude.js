@@ -81,8 +81,13 @@ export function jsonReply(
 }
 
 /** The guard's verdict as a structured-output reply. */
-export const verdict = (onTopic, reason = "ok", tripDays = null) =>
-  jsonReply(JSON.stringify({ onTopic, reason, tripDays }));
+export const verdict = (
+  onTopic,
+  reason = "ok",
+  tripDays = null,
+  month = null,
+  year = null,
+) => jsonReply(JSON.stringify({ onTopic, reason, tripDays, month, year }));
 
 /** An API error reply, e.g. errorReply(401, 'authentication_error'). */
 export function errorReply(status, type, message = "fake error") {

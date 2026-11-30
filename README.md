@@ -60,7 +60,8 @@ Before any planning, each request goes through three checks:
 2. **Topic:** a quick Claude Haiku 5.5 check (`GUARD_MODEL`) classifies the request as a theme park trip or not, using structured output. Off-topic requests and attempts to override the instructions get a 422 `off_topic` with a friendly message. If the check itself fails, the request is refused with a 503 rather than let through.
 3. **Rate limit:** `PLAN_RATE_LIMIT` plans per `PLAN_RATE_WINDOW_MINUTES` per IP (default 10 per 15 minutes), 429 `rate_limited`. Behind a reverse proxy in production, set Express `trust proxy` so the limit uses the real client IP.
 
-4. **Trip length:** the topic check also reads how long the trip is. Anything over `PLAN_MAX_TRIP_DAYS` (default 14) gets a 422 `trip_too_long`.
+4. **Trip length and dates:** the topic check also reads how long the trip is and which month (and year, if given) it's in. The month is turned into real dates in code (`resolveTripWindow`): a month that has already passed this year means next year, so "May" asked in November is May next year. Claude gets that window in its first message, and the tools still reject past dates as a safety net.
+   The trip length check: Anything over `PLAN_MAX_TRIP_DAYS` (default 14) gets a 422 `trip_too_long`.
 
 While a plan runs, it is also capped (see `server/src/agent/limits.js`):
 

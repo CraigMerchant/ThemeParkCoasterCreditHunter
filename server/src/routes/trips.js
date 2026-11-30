@@ -5,6 +5,7 @@ import { planTrip } from "../agent/tripPlanner.js";
 import { checkTopic } from "../agent/topicGuard.js";
 import { errorCode, publicErrorMessage } from "../lib/errors.js";
 import { LIMITS } from "../agent/limits.js";
+import { resolveTripWindow } from "../lib/dates.js";
 
 const router = Router();
 
@@ -48,23 +49,19 @@ async function readRequest(req, res) {
   const parsed = PlanTripBody.safeParse(req.body);
   if (!parsed.success) {
     const first = parsed.error.issues[0];
-    res
-      .status(400)
-      .json({
-        error: first?.message ?? "Invalid request",
-        code: "invalid_request",
-        details: parsed.error.issues,
-      });
+    res.status(400).json({
+      error: first?.message ?? "Invalid request",
+      code: "invalid_request",
+      details: parsed.error.issues,
+    });
     return null;
   }
   const userId = parsed.data.userId ?? process.env.DEFAULT_USER_ID;
   if (!userId) {
-    res
-      .status(400)
-      .json({
-        error: "userId is required (or set DEFAULT_USER_ID)",
-        code: "invalid_request",
-      });
+    res.status(400).json({
+      error: "userId is required (or set DEFAULT_USER_ID)",
+      code: "invalid_request",
+    });
     return null;
   }
 
@@ -74,12 +71,10 @@ async function readRequest(req, res) {
   } catch (err) {
     // Fail closed: if we can't check the request, don't run the planner.
     console.error(err);
-    res
-      .status(503)
-      .json({
-        error: "We couldn't check your request just now. Please try again.",
-        code: "guard_unavailable",
-      });
+    res.status(503).json({
+      error: "We couldn't check your request just now. Please try again.",
+      code: "guard_unavailable",
+    });
     return null;
   }
   if (!verdict.onTopic) {
@@ -94,7 +89,12 @@ async function readRequest(req, res) {
     return null;
   }
 
-  return { query: parsed.data.query, userId };
+  // Work out the trip month in code, so "May" in November is always next May.
+  const tripWindow = resolveTripWindow({
+    month: verdict.month,
+    year: verdict.year,
+  });
+  return { query: parsed.data.query, userId, tripWindow };
 }
 
 // POST /api/trips/plan  { "query": "I've got 4 days in May..." }
@@ -104,7 +104,10 @@ router.post("/plan", async (req, res, next) => {
   const { userId } = request;
 
   try {
-    const result = await planTrip(request.query, { userId });
+    const result = await planTrip(request.query, {
+      userId,
+      tripWindow: request.tripWindow,
+    });
     res.json(result);
   } catch (err) {
     next(err);
@@ -140,6 +143,7 @@ router.post("/plan/stream", async (req, res) => {
   try {
     const result = await planTrip(request.query, {
       userId: request.userId,
+      tripWindow: request.tripWindow,
       onEvent: send,
       signal: controller.signal,
     });

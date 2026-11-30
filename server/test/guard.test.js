@@ -8,11 +8,13 @@ beforeEach(() => fakeClaude.reset());
 
 describe("topic guard", () => {
   it("returns the verdict from Claude", async () => {
-    fakeClaude.push(verdict(true, "A park trip.", 4));
-    assert.deepEqual(await checkTopic("A long weekend near Paris"), {
+    fakeClaude.push(verdict(true, "A park trip.", 4, 5, null));
+    assert.deepEqual(await checkTopic("A long weekend near Paris in May"), {
       onTopic: true,
       reason: "A park trip.",
       tripDays: 4,
+      month: 5,
+      year: null,
     });
   });
 

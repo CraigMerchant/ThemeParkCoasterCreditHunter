@@ -491,8 +491,11 @@ button.link:hover:not(:disabled) {
 .steps li.done .step-icon {
   color: var(--green);
 }
+.steps li.failed {
+  color: var(--muted);
+}
 .steps li.failed .step-icon {
-  color: var(--error);
+  color: var(--bronze);
 }
 .step-summary {
   color: var(--muted);

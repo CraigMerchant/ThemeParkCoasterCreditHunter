@@ -27,7 +27,7 @@ export default function Progress({ steps, thinking, text, elapsed, onCancel }) {
                 {step.status === "done"
                   ? "✓"
                   : step.status === "failed"
-                    ? "✕"
+                    ? "↻"
                     : "…"}
               </span>
               {TOOL_LABELS[step.name] ?? step.name}

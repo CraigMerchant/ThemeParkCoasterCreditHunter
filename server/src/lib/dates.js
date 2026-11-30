@@ -15,3 +15,52 @@ export function assertNotPast(date, label = "date") {
     );
   }
 }
+
+const MONTHS = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
+
+const iso = (y, m, d) =>
+  `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+const lastDay = (y, m) => new Date(y, m, 0).getDate(); // m is 1-12
+
+/**
+ * Turns the month (and optional year) a user named into a concrete date range,
+ * always in the future: a month with no year that has already passed this
+ * year means next year's. The current month runs from today to its end.
+ * Returns null when there's no month, or { start, end, label, year, assumedYear }.
+ */
+export function resolveTripWindow({ month, year } = {}, now = new Date()) {
+  if (!month || month < 1 || month > 12) return null;
+  const thisYear = now.getFullYear();
+  const thisMonth = now.getMonth() + 1;
+
+  let resolvedYear = year ?? (month >= thisMonth ? thisYear : thisYear + 1);
+  // An explicit year that's already past for that month moves forward too.
+  if (
+    resolvedYear < thisYear ||
+    (resolvedYear === thisYear && month < thisMonth)
+  ) {
+    resolvedYear = month >= thisMonth ? thisYear : thisYear + 1;
+  }
+
+  const isCurrentMonth = resolvedYear === thisYear && month === thisMonth;
+  return {
+    start: isCurrentMonth ? todayIso(now) : iso(resolvedYear, month, 1),
+    end: iso(resolvedYear, month, lastDay(resolvedYear, month)),
+    label: `${MONTHS[month - 1]} ${resolvedYear}`,
+    year: resolvedYear,
+    assumedYear: year == null,
+  };
+}

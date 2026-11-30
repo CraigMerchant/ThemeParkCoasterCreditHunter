@@ -155,7 +155,13 @@ describe("planTrip (streaming)", () => {
       .content.find((b) => b.type === "tool_result");
     assert.equal(toolResult.is_error, true);
     assert.match(JSON.stringify(toolResult.content), /in the past/);
-    assert.equal(events.find((e) => e.name === "tool_end").data.ok, false);
+    const failed = events.find((e) => e.name === "tool_end").data;
+    assert.equal(failed.ok, false);
+    assert.equal(
+      failed.summary,
+      "adjusting and trying again",
+      "the raw error is not shown to users",
+    );
     assert.equal(result.itinerary, null);
   });
 
