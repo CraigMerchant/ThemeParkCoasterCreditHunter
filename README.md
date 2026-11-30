@@ -29,7 +29,7 @@ flowchart TD
     rejected["Friendly error in the app<br/>429 · 400 · 422 off topic or over 14 days · 503"]
 
     subgraph PLANNER["3 · Planner (server/src/agent/tripPlanner.js)"]
-        claude["Claude Sonnet 5.5 tool loop<br/>cached prompt + today's date + trip window<br/><i>stops at 3 min · 15 calls · $0.50</i>"]
+        claude["Claude tool loop (Haiku 5.5 by default)<br/>cached prompt + today's date + trip window<br/><i>stops at 3 min · 15 calls · $0.50</i>"]
     end
 
     subgraph SKILLS["4 · Skills Claude can call (server/src/agent/tools/)"]
@@ -100,7 +100,7 @@ flowchart TD
 
 1. **React app:** you describe the trip.
 2. **API checks:** rate limit, length, then a quick Claude Haiku 5.5 check that the request is a park trip, how long it is and which month. Code turns the month into real future dates. Anything that fails gets a friendly error and Claude Sonnet is never called.
-3. **Planner:** Claude Sonnet 5.5 works out the trip in a loop, within the time, call and cost limits.
+3. **Planner:** Claude (Haiku 5.5 by default, or whichever `CLAUDE_MODEL` names) works out the trip in a loop, within the time, call and cost limits.
 4. **Skills:** each call reads Postgres (ride log, parks, coasters, calendars, weather, queue history) or OSRM (drive times).
 5. **Facts added in code:** once the plan is saved, the server adds the Atlas links, park coordinates, queue sources and driving routes.
 6. **Back in the app:** progress shows live while Claude works; then the itinerary, the map and the Atlas links.
@@ -118,7 +118,7 @@ cp server/.env.example server/.env
 
 Then set `ANTHROPIC_API_KEY`, `DATABASE_URL` (Postgres) and `DEFAULT_USER_ID` in `server/.env`. Everything else is optional and listed in `server/.env.example`. The Claude settings are:
 
-- `CLAUDE_MODEL` defaults to `claude-sonnet-5-5`. Use `claude-opus-5-5` for the strongest planner or `claude-haiku-5-5` for the cheapest.
+- `CLAUDE_MODEL` defaults to `claude-haiku-5-5`, the cheapest. Use `claude-sonnet-5-5` for a stronger planner or `claude-opus-5-5` for the strongest. On Sonnet and Opus a refused request is retried on a fallback model (server-side fallbacks); Haiku 5.5 doesn't have that, so a refusal there comes back as `refusal` in the result.
 - `CLAUDE_EFFORT` is `low`, `medium` (default), `high`, `xhigh` or `max`. Higher thinks harder and costs more.
 - `CLAUDE_PROMPT_CACHE=true` turns on prompt caching (off unless set; `.env.example` turns it on). It caches the tool definitions and system prompt, plus each turn of the tool loop, so repeated input in a plan is billed at the cache-read rate. The response's `usage` shows `cacheReadTokens` and `cacheWriteTokens` so you can see the effect.
 - `GUARD_MODEL` is the model for the topic check (default `claude-haiku-5-5`).
@@ -170,10 +170,11 @@ What's covered:
 ```bash
 npm run eval -- --dry-run                         # list the cases, no Claude calls
 npm run eval -- --case amsterdam-may              # one case
+npm run eval -- --model claude-sonnet-5-5          # plan with a different model
 npm run eval                                      # all 8 cases
 ```
 
-`npm run eval` sends real trip requests (`server/eval/cases.js`) through the real topic check and planner, using your `server/.env` settings and the `DEFAULT_USER_ID` ride log (or `EVAL_USER_ID`). It never runs as part of `npm test`. Each plan is still capped by `PLAN_MAX_COST_USD`, so a full run of 8 cases costs at most 8 times that cap. At about $0.20 a plan, expect roughly $1.50 to $2.
+`npm run eval` sends real trip requests (`server/eval/cases.js`) through the real topic check and planner, using your `server/.env` settings and the `DEFAULT_USER_ID` ride log (or `EVAL_USER_ID`). It never runs as part of `npm test`. Each plan is still capped by `PLAN_MAX_COST_USD`, so a full run of 8 cases costs at most 8 times that cap. On Sonnet 5.5 a plan costs about $0.20, so roughly $1.50 to $2 for all 8. Haiku 5.5's token prices are a twentieth of Sonnet's, so a Haiku run should cost cents. Use `--model` to compare models, and the results file name includes the model.
 
 Each itinerary is checked in code (`server/eval/graders.js`) against the database and the routing service, with no model grading:
 
@@ -184,7 +185,40 @@ Each itinerary is checked in code (`server/eval/graders.js`) against the databas
 - `preferences`: no kiddie or family coasters, and nothing below the minimum thrill level, when the case asks for that.
 - `drive_times`: drives between parks on the same day stay within 120 minutes, and moves between days within 240 (per-case `maxLegMinutes` and `maxMoveMinutes`).
 
-It prints PASS or FAIL per case with the problems found, a per-check tally, the pass rate and the cost (total and per plan). It exits non-zero if any case fails, and saves full details, including each itinerary, to `server/eval/results/` (gitignored).
+It prints PASS or FAIL per case with the problems found, a per-check tally, the pass rate, the credits planned (so models can be compared on how good the plans are, not only whether they pass) and the cost (total and per plan). It exits non-zero if any case fails, and saves full details, including each itinerary, to `server/eval/results/` (gitignored).
+
+### Results so far (30 November 2026)
+
+| | Haiku 5.5 | Sonnet 5.5 |
+| --- | --: | --: |
+| Cases passed | 8/8 | 8/8 |
+| New credits planned | 136 | 143 |
+| Average time per plan | 45s | 32s |
+| Average Claude calls per plan | 5.1 | 4.8 |
+| Cost for all 8 | $0.067 | $0.837 |
+| Cost per plan | $0.0084 | $0.1047 |
+| Cost per new credit | $0.0005 | $0.0059 |
+
+| Trip | Haiku 5.5 | Credits | Time | Calls | Cost | Sonnet 5.5 | Credits | Time | Calls | Cost |
+| --- | :-: | --: | --: | --: | --: | :-: | --: | --: | --: | --: |
+| `amsterdam-may` | ✅ | 24 | 52s | 6 | $0.011 | ✅ | 29 | 38s | 5 | $0.163 |
+| `orlando-thrills` | ✅ | 14 | 44s | 5 | $0.008 | ✅ | 16 | 42s | 6 | $0.157 |
+| `london-day-trip` | ✅* | 10 | 24s | 4 | $0.005 | ✅ | 7 | 24s | 5 | $0.055 |
+| `paris-3-days` | ✅ | 17 | 69s | 6 | $0.012 | ✅* | 17 | 28s | 4 | $0.099 |
+| `tokyo-2-days` | ✅ | 9 | 37s | 4 | $0.008 | ✅ | 11 | 25s | 4 | $0.068 |
+| `ohio-week` | ✅ | 25 | 42s | 5 | $0.008 | ✅ | 25 | 32s | 4 | $0.092 |
+| `copenhagen-weekend` | ✅ | 9 | 33s | 5 | $0.006 | ✅ | 9 | 23s | 5 | $0.072 |
+| `socal-october` | ✅ | 28 | 57s | 6 | $0.010 | ✅ | 29 | 40s | 5 | $0.130 |
+| **Total** | **8/8** | **136** | **358s** | **41** | **$0.067** | **8/8** | **143** | **252s** | **38** | **$0.837** |
+
+Time, calls and cost are per plan and include the topic check. Cost is the estimate from list prices.
+
+Where these numbers come from (all in `server/eval/results/`):
+
+- Most rows are from the first full run of each model (`2026-11-30T15-48` for Haiku, `2026-11-30T15-56` for Sonnet). They are re-graded with the current checks. Two fixes changed those grades: credit totals now come from the listed coasters, and the Ohio move limit is now 5 hours.
+- Rows marked `*` were re-run after the trip-length and overnight-move fixes (`2026-11-30T16-02`). The first runs of those trips failed: Haiku planned London as 2 days, and Sonnet day-tripped to Walibi Belgium from Paris.
+
+Sonnet plans about 5% more credits and runs about 30% faster, at roughly 12 times the cost. Re-run `npm run eval` for both models after changing the prompt or tools, and update this table.
 
 ## Guardrails
 

@@ -3,9 +3,20 @@ import Anthropic from "@anthropic-ai/sdk";
 // The SDK reads ANTHROPIC_API_KEY from the environment (loaded from .env).
 export const anthropic = new Anthropic();
 
-// Sonnet 5.5 is the cheaper default. Set CLAUDE_MODEL=claude-opus-5-5 for the
-// strongest planner, or claude-haiku-5-5 for the cheapest.
+// Haiku 5.5 is the default (cheapest). Set CLAUDE_MODEL=claude-sonnet-5-5 for a
+// stronger planner, or claude-opus-5-5 for the strongest.
 export const CLAUDE_MODEL = process.env.CLAUDE_MODEL || "claude-haiku-5-5";
+
+// Models whose refusals the API can retry on another model (server-side
+// fallbacks). Haiku 5.5 has none: a list of fallbacks there returns a 400.
+const SERVER_FALLBACK_MODELS = new Set([
+  "claude-sonnet-5-5",
+  "claude-opus-5-5",
+  "claude-opus-5",
+  "claude-fable-5-1",
+  "claude-fable-5-2",
+]);
+export const supportsServerFallbacks = (model) => SERVER_FALLBACK_MODELS.has(model);
 
 // low | medium | high | xhigh | max. Medium is the suggested start for
 // multi-step tool use on Sonnet 5.5; higher costs more tokens.

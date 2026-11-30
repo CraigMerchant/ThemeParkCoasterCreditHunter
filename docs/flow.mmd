@@ -15,7 +15,7 @@ flowchart TD
     rejected["Friendly error in the app<br/>429 · 400 · 422 off topic or over 14 days · 503"]
 
     subgraph PLANNER["3 · Planner (server/src/agent/tripPlanner.js)"]
-        claude["Claude Sonnet 5.5 tool loop<br/>cached prompt + today's date + trip window<br/><i>stops at 3 min · 15 calls · $0.50</i>"]
+        claude["Claude tool loop (Haiku 5.5 by default)<br/>cached prompt + today's date + trip window<br/><i>stops at 3 min · 15 calls · $0.50</i>"]
     end
 
     subgraph SKILLS["4 · Skills Claude can call (server/src/agent/tools/)"]

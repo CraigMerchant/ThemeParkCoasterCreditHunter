@@ -142,6 +142,17 @@ describe("find_parks_near", () => {
     );
   });
 
+  it("can leave kiddie and family coasters out of the counts, like get_coasters", async () => {
+    const all = await call(tools.find_parks_near, { ...amsterdam, radiusKm: 50 });
+    const noKiddie = await call(tools.find_parks_near, { ...amsterdam, radiusKm: 50, excludeKiddie: true });
+    const noFamily = await call(tools.find_parks_near, { ...amsterdam, radiusKm: 50, excludeFamily: true });
+    assert.equal(all.parks[0].newCoasters, 4);
+    assert.equal(noKiddie.parks[0].newCoasters, 2, "Wood Beast and Family Flyer");
+    assert.equal(noFamily.parks[0].newCoasters, 1, "Wood Beast");
+    const coasters = await call(tools.get_coasters, { parkIds: [ids.parks.near], excludeKiddie: true });
+    assert.equal(coasters.count, noKiddie.parks[0].newCoasters, "the two tools agree");
+  });
+
   it("rejects coordinates out of range", () => {
     assert.throws(() =>
       tools.find_parks_near.parse({ latitude: 200, longitude: 0 }),

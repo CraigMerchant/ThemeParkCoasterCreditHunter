@@ -94,7 +94,7 @@ async function readRequest(req, res) {
     month: verdict.month,
     year: verdict.year,
   });
-  return { query: parsed.data.query, userId, tripWindow };
+  return { query: parsed.data.query, userId, tripWindow, tripDays: verdict.tripDays };
 }
 
 // POST /api/trips/plan  { "query": "I've got 4 days in May..." }
@@ -107,6 +107,7 @@ router.post("/plan", async (req, res, next) => {
     const result = await planTrip(request.query, {
       userId,
       tripWindow: request.tripWindow,
+      tripDays: request.tripDays,
     });
     res.json(result);
   } catch (err) {
@@ -144,6 +145,7 @@ router.post("/plan/stream", async (req, res) => {
     const result = await planTrip(request.query, {
       userId: request.userId,
       tripWindow: request.tripWindow,
+      tripDays: request.tripDays,
       onEvent: send,
       signal: controller.signal,
     });

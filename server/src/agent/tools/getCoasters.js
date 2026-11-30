@@ -8,8 +8,8 @@ const THRILL_LEVELS = ["VeryLow", "Low", "Medium", "High", "VeryHigh"];
 // How a coaster is classed for the exclude filters:
 //   kiddie: RideType says Kiddie or Junior, or ThrillLevel is VeryLow/Low
 //   family: RideType says Family (on top of kiddie when excludeFamily is set)
-const KIDDIE_SQL = `(r."RideType" ~* '(kiddie|junior)' OR r."ThrillLevel" IN ('VeryLow', 'Low'))`;
-const FAMILY_SQL = `(r."RideType" ~* 'family')`;
+export const KIDDIE_SQL = `(r."RideType" ~* '(kiddie|junior)' OR r."ThrillLevel" IN ('VeryLow', 'Low'))`;
+export const FAMILY_SQL = `(r."RideType" ~* 'family')`;
 
 export function getCoastersTool({ userId }) {
   return betaZodTool({

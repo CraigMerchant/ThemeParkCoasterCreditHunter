@@ -165,6 +165,13 @@ describe("enrichItinerary", () => {
     );
   });
 
+  it("sets totalNewCredits from the coasters actually listed", async () => {
+    const plan = twoParkDay();
+    plan.totalNewCredits = 31; // Claude's own count can drift from its list
+    const enriched = await enrichItinerary(plan);
+    assert.equal(enriched.totalNewCredits, 3);
+  });
+
   it("leaves coordinates null for unknown parks", async () => {
     const stop = (await enrichItinerary(validPlan({ parkId: 999999999 })))
       .days[0].stops[0];

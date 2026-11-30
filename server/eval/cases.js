@@ -54,6 +54,8 @@ export const CASES = [
     maxDays: 7,
     month: 8,
     excludeKiddie: true,
+    // Ohio's two big parks are about 4.3 hours apart, so one longer move is unavoidable.
+    maxMoveMinutes: 300,
   },
   {
     id: "copenhagen-weekend",

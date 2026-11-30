@@ -31,13 +31,18 @@ const PRICES = {
     output: 0.5,
     cacheRead: 0.01,
     cacheWrite: 0.125,
+    // Haiku 5.5 has a second rate card for prompts over 100K tokens.
+    long: { overTokens: 100_000, input: 0.5, output: 2.5, cacheRead: 0.05, cacheWrite: 0.625 },
   },
 };
 
-// Estimated cost of the usage so far, or null for a model we have no prices for.
+// Estimated cost of one Claude call's usage, or null for a model we have no
+// prices for. (Call it per call: the long-prompt rate depends on each call's size.)
 export function estimateCostUsd(model, usage) {
-  const p = PRICES[model];
+  let p = PRICES[model];
   if (!p) return null;
+  const promptTokens = usage.inputTokens + usage.cacheReadTokens + usage.cacheWriteTokens;
+  if (p.long && promptTokens > p.long.overTokens) p = p.long;
   return (
     (usage.inputTokens * p.input +
       usage.outputTokens * p.output +

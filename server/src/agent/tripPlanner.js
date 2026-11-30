@@ -3,6 +3,7 @@ import {
   CLAUDE_MODEL,
   CLAUDE_EFFORT,
   PROMPT_CACHE,
+  supportsServerFallbacks,
 } from "../lib/anthropic.js";
 import { createTools } from "./tools/index.js";
 import { todayIso } from "../lib/dates.js";
@@ -29,6 +30,8 @@ Work the problem with your tools rather than from memory:
 Dates: trips are always in the future. The user's message starts with today's date and, when they named a month, the exact trip window worked out for them. Pick the trip dates inside that window and never before today. With no window, a date without a year means its next occurrence after today.
 
 Day conditions: check_opening also gives each park-day's likely weather (climate averages) and predicted crowd level with estMinutesPerCoaster. That figure comes from the park's recorded queue times when it has them (queueSource "queue_history") and from a rough crowd-level guess otherwise; get_coasters also gives each coaster's typical and peak recorded wait where known, so put the longest-queue coasters first. For every stop, record the conditions and judge whether the user can ride all its new coasters: compare new coasters x estMinutesPerCoaster with the time at the park (opening hours, or about 9 hours if unknown, minus travel). Say "comfortable", "tight" or "unlikely", and when it's not comfortable, say what to ride first (headliners and low-capacity rides early). Remember rain and high wind can pause coasters. Prefer quieter, drier days when there's a choice, and add a warning for days that are tight, unlikely, very busy or likely wet.
+
+Where to stay: if a park is more than about 2.5 hours from where the user is staying, move them to a hotel near it for that night rather than driving there and back in a day. Avoid days with more than about 4 hours of driving in total, and say in the notes where each night is spent.
 
 Planning rules: one or two parks a day depending on drive time and coaster count; avoid days a park is closed or likely_closed; flag low-confidence opening days and straight-line travel estimates as warnings; count only coasters returned as new. Use park and ride IDs exactly as the tools returned them.
 
@@ -97,8 +100,9 @@ function withProgress(tools, onEvent) {
 }
 
 // The date facts Claude plans with: today, plus the resolved trip window.
-export function dateContext(tripWindow, today = todayIso()) {
+export function dateContext(tripWindow, today = todayIso(), tripDays = null) {
   const lines = [`Today's date is ${today}.`];
+  if (tripDays) lines.push(`Trip length: ${tripDays} day${tripDays === 1 ? "" : "s"}. Plan exactly that many days.`);
   if (tripWindow) {
     lines.push(
       `Trip window: ${tripWindow.label}, ${tripWindow.start} to ${tripWindow.end}. Choose the trip dates inside this window.`,
@@ -118,16 +122,19 @@ export function dateContext(tripWindow, today = todayIso()) {
  *   month the user named, resolved to real future dates (see resolveTripWindow)
  * @param {(usage: object) => void} [options.onUsage] receives the running usage
  *   after each Claude call, even if a limit stops the plan later
+ * @param {number} [options.tripDays] the trip length the user asked for, if known
+ * @param {string} [options.model] the Claude model to plan with (default CLAUDE_MODEL)
  * @param {AbortSignal} [options.signal] cancels the run (e.g. the client went away)
  */
 export async function planTrip(
   query,
-  { userId, tripWindow, onEvent, onUsage, signal },
+  { userId, tripWindow, tripDays = null, onEvent, onUsage, signal, model = CLAUDE_MODEL },
 ) {
   const streaming = typeof onEvent === "function";
   let itinerary = null;
   let tools = createTools({
     userId,
+    maxDays: tripDays,
     onSave: (plan) => {
       itinerary = plan;
     },
@@ -135,7 +142,7 @@ export async function planTrip(
   if (streaming) tools = withProgress(tools, onEvent);
 
   const params = {
-    model: CLAUDE_MODEL,
+    model,
     max_tokens: 16000,
     // With caching on, the breakpoint on the system prompt caches tools + system
     // (tools render first), and the top-level cache_control caches each turn of
@@ -160,8 +167,12 @@ export async function planTrip(
     },
     // server-side-fallback: if the model declines on a safety classifier, the API
     // retries on a fallback model.
-    betas: ["server-side-fallback-2026-07-01", "task-budgets-2026-03-13"],
-    fallbacks: "default",
+    // Only for models that have them (not Haiku 5.5).
+    betas: [
+      ...(supportsServerFallbacks(model) ? ["server-side-fallback-2026-07-01"] : []),
+      "task-budgets-2026-03-13",
+    ],
+    ...(supportsServerFallbacks(model) && { fallbacks: "default" }),
     max_iterations: LIMITS.maxIterations,
     stream: streaming,
     tools,
@@ -171,7 +182,7 @@ export async function planTrip(
       {
         role: "user",
         content: [
-          { type: "text", text: dateContext(tripWindow) },
+          { type: "text", text: dateContext(tripWindow, todayIso(), tripDays) },
           { type: "text", text: query },
         ],
       },
@@ -220,7 +231,13 @@ export async function planTrip(
       usage.outputTokens += message.usage.output_tokens ?? 0;
       usage.cacheReadTokens += message.usage.cache_read_input_tokens ?? 0;
       usage.cacheWriteTokens += message.usage.cache_creation_input_tokens ?? 0;
-      usage.estCostUsd = estimateCostUsd(message.model, usage);
+      const callCost = estimateCostUsd(message.model, {
+        inputTokens: message.usage.input_tokens ?? 0,
+        outputTokens: message.usage.output_tokens ?? 0,
+        cacheReadTokens: message.usage.cache_read_input_tokens ?? 0,
+        cacheWriteTokens: message.usage.cache_creation_input_tokens ?? 0,
+      });
+      usage.estCostUsd = callCost == null || usage.estCostUsd == null ? null : usage.estCostUsd + callCost;
       onUsage?.({ ...usage, model: message.model });
 
       // Never stop on the call that saves the plan, or the finished work is lost.

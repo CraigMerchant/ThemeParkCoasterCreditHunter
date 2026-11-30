@@ -91,6 +91,13 @@ describe("resolveTripWindow", () => {
 });
 
 describe("dateContext", () => {
+  it("adds the trip length when known", () => {
+    assert.equal(
+      dateContext(null, "2026-11-30", 1),
+      "Today's date is 2026-11-30.\nTrip length: 1 day. Plan exactly that many days.",
+    );
+  });
+
   it("states today and, when known, the trip window", () => {
     assert.equal(
       dateContext(null, "2026-11-30"),
@@ -119,7 +126,14 @@ describe("cost estimate", () => {
       2 + 1 + 0.1 + 0.25,
     );
     assert.equal(estimateCostUsd("claude-opus-5-5", usage), 4 + 2 + 0.2 + 0.5);
-    assert.ok(estimateCostUsd("claude-haiku-5-5", usage) < 0.2);
+    assert.ok(estimateCostUsd("claude-haiku-5-5", usage) > 0.5, "over 100K tokens: the higher rate card");
+  });
+
+  it("uses Haiku 5.5's higher rate card for prompts over 100K tokens", () => {
+    const small = { inputTokens: 100_000, outputTokens: 1000, cacheReadTokens: 0, cacheWriteTokens: 0 };
+    const big = { ...small, inputTokens: 100_001 };
+    assert.ok(Math.abs(estimateCostUsd("claude-haiku-5-5", small) - (0.01 + 0.0005)) < 1e-9);
+    assert.ok(Math.abs(estimateCostUsd("claude-haiku-5-5", big) - (100_001 * 0.5 + 1000 * 2.5) / 1e6) < 1e-9);
   });
 
   it("returns null for models without prices", () => {

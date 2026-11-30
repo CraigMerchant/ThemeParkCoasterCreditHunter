@@ -56,6 +56,14 @@ describe("save_itinerary", () => {
     }
   });
 
+  it("rejects plans longer than the trip asked for", async () => {
+    const oneDay = saveItineraryTool({ onSave() {}, maxDays: 1 });
+    const plan = validPlan();
+    plan.days.push({ ...plan.days[0], dayNumber: 2, date: null, stops: [] });
+    await assert.rejects(oneDay.run(plan), /asked for a 1-day trip but the plan has 2 days/);
+    await assert.doesNotReject(oneDay.run(validPlan()));
+  });
+
   it("still enforces the full rules when parsing", () => {
     assert.doesNotThrow(() => tool.parse(validPlan()));
     assert.throws(

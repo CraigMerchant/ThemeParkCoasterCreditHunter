@@ -220,6 +220,31 @@ describe("planTrip (streaming)", () => {
   });
 });
 
+describe("planTrip on other models", () => {
+  it("leaves out server-side fallbacks on Haiku 5.5, which doesn't have them", async () => {
+    fakeClaude.push(streamReply([{ text: "Done." }]));
+    await planTrip("A trip", { userId: USER_ID, onEvent: () => {}, model: "claude-haiku-5-5" });
+    const { body, headers } = fakeClaude.requests[0];
+    assert.equal(body.model, "claude-haiku-5-5");
+    assert.equal("fallbacks" in body, false);
+    assert.doesNotMatch(headers["anthropic-beta"], /server-side-fallback/);
+    // The rest of the request is the same on Haiku.
+    assert.match(headers["anthropic-beta"], /task-budgets-2026-03-13/);
+    assert.deepEqual(body.thinking, { type: "adaptive", display: "summarized" });
+    assert.equal(body.output_config.effort, "medium");
+    assert.equal(body.tools.find((t) => t.name === "save_itinerary").strict, true);
+  });
+
+  it("keeps fallbacks on Sonnet and Opus 5.5", async () => {
+    for (const model of ["claude-sonnet-5-5", "claude-opus-5-5"]) {
+      fakeClaude.reset();
+      fakeClaude.push(streamReply([{ text: "Done." }]));
+      await planTrip("A trip", { userId: USER_ID, onEvent: () => {}, model });
+      assert.equal(fakeClaude.requests[0].body.fallbacks, "default", model);
+    }
+  });
+});
+
 describe("planTrip (non-streaming)", () => {
   it("works without onEvent", async () => {
     fakeClaude.push(

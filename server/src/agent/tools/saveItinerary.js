@@ -71,7 +71,9 @@ export const ItinerarySchema = z.object({
 
 // Captures the final plan. For now it is returned in the API response rather
 // than written to the database.
-export function saveItineraryTool({ onSave }) {
+// maxDays: the trip length the user asked for, when known. Longer plans are
+// sent back to Claude to trim rather than saved.
+export function saveItineraryTool({ onSave, maxDays = null }) {
   const tool = betaZodTool({
     name: "save_itinerary",
     description:
@@ -80,6 +82,12 @@ export function saveItineraryTool({ onSave }) {
       "value is unknown (a date, hours, drive time, a weather figure).",
     inputSchema: ItinerarySchema,
     run: async (itinerary) => {
+      if (maxDays && itinerary.days.length > maxDays) {
+        throw new Error(
+          `The user asked for a ${maxDays}-day trip but the plan has ${itinerary.days.length} days. ` +
+            `Plan exactly the days asked for (no extra travel or empty days) and save again.`,
+        );
+      }
       for (const day of itinerary.days) {
         if (day.date) assertNotPast(day.date, `Day ${day.dayNumber} date`);
       }
