@@ -120,6 +120,10 @@ describe("planTrip (streaming)", () => {
       total: LIMITS.taskBudgetTokens,
     });
     assert.equal(body.fallbacks, "default");
+    assert.equal(
+      body.tools.find((t) => t.name === "save_itinerary").strict,
+      true,
+    );
     assert.match(headers["anthropic-beta"], /server-side-fallback-2026-07-01/);
     assert.match(headers["anthropic-beta"], /task-budgets-2026-03-13/);
     assert.deepEqual(body.tools.map((t) => t.name).sort(), [

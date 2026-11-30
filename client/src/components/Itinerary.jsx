@@ -1,3 +1,4 @@
+import Markdown from "./Markdown.jsx";
 import TripMap, { dayColor } from "./TripMap.jsx";
 
 const STATUS_LABELS = {
@@ -133,7 +134,9 @@ export default function Itinerary({ result }) {
   if (!itinerary) {
     return (
       <section className="result">
-        <p className="answer">{answer || "No plan was returned."}</p>
+        <Markdown className="answer">
+          {answer || "No plan was returned."}
+        </Markdown>
       </section>
     );
   }
@@ -192,7 +195,7 @@ export default function Itinerary({ result }) {
       {answer && (
         <details className="answer-details">
           <summary>Claude's notes</summary>
-          <p className="answer">{answer}</p>
+          <Markdown className="answer">{answer}</Markdown>
         </details>
       )}
 

@@ -5,7 +5,7 @@ import Progress from "./components/Progress.jsx";
 import Itinerary from "./components/Itinerary.jsx";
 import logo from "./assets/icon_coaster.svg";
 
-const THINKING_TAIL = 400; // show only the latest bit of Claude's reasoning
+import { THINKING_BUFFER, thinkingSnippet } from "./thinkingSnippet.js";
 
 export default function App() {
   const [result, setResult] = useState(null);
@@ -30,7 +30,7 @@ export default function App() {
 
   function handleEvent(event, data) {
     if (event === "thinking") {
-      setThinking((t) => (t + data.delta).slice(-THINKING_TAIL));
+      setThinking((t) => (t + data.delta).slice(-THINKING_BUFFER));
     } else if (event === "text") {
       setText((t) => t + data.delta);
     } else if (event === "tool_call") {
@@ -117,7 +117,7 @@ export default function App() {
         {loading && (
           <Progress
             steps={steps}
-            thinking={thinking}
+            thinking={thinkingSnippet(thinking)}
             text={text}
             elapsed={elapsed}
             onCancel={() => abortRef.current?.abort()}

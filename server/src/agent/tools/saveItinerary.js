@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { betaZodTool } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { assertNotPast } from "../../lib/dates.js";
+import { strictSchema } from "../../lib/strictSchema.js";
 
 export const ItinerarySchema = z.object({
   title: z
@@ -71,11 +72,12 @@ export const ItinerarySchema = z.object({
 // Captures the final plan. For now it is returned in the API response rather
 // than written to the database.
 export function saveItineraryTool({ onSave }) {
-  return betaZodTool({
+  const tool = betaZodTool({
     name: "save_itinerary",
     description:
       "Saves the final trip plan as structured JSON. Call it exactly once, after the plan is complete, " +
-      "using only park and ride IDs that came from the other tools.",
+      "using only park and ride IDs that came from the other tools. Fill in every field; use null where a " +
+      "value is unknown (a date, hours, drive time, a weather figure).",
     inputSchema: ItinerarySchema,
     run: async (itinerary) => {
       for (const day of itinerary.days) {
@@ -88,4 +90,12 @@ export function saveItineraryTool({ onSave }) {
       });
     },
   });
+  // Strict tool use: the API guarantees the input has every field, with the
+  // right types, so the plan isn't rejected on the first try. The full Zod
+  // schema (with its number and length limits) still validates it in parse().
+  return {
+    ...tool,
+    strict: true,
+    input_schema: strictSchema(tool.input_schema),
+  };
 }

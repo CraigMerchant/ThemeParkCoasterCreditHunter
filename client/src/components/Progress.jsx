@@ -1,3 +1,4 @@
+import Markdown from "./Markdown.jsx";
 const TOOL_LABELS = {
   get_ride_log: "Checking your ride log",
   find_parks_near: "Finding parks nearby",
@@ -40,7 +41,7 @@ export default function Progress({ steps, thinking, text, elapsed, onCancel }) {
       )}
 
       {thinking && <p className="thinking">{thinking}</p>}
-      {text && <p className="answer streaming">{text}</p>}
+      {text && <Markdown className="answer streaming">{text}</Markdown>}
     </section>
   );
 }

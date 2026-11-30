@@ -163,6 +163,8 @@ What's covered:
 - `unit.test.js`: date handling, cost estimates and error mapping.
 - `evalGraders.test.js`: the eval's checks, run against fixtures.
 
+`npm test` also runs the client's tests (`client/src/*.test.js`), which check that the reasoning snippet is cut at a sentence or word boundary.
+
 ## Eval (opt-in, spends real credits)
 
 ```bash

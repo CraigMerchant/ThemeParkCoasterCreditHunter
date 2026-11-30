@@ -416,9 +416,6 @@ button.link:hover:not(:disabled) {
   color: var(--error);
 }
 
-.answer {
-  white-space: pre-wrap;
-}
 .answer-details {
   margin-top: 20px;
 }
@@ -616,4 +613,58 @@ a:hover {
 .coasters .wait {
   color: var(--muted);
   font-size: 0.85rem;
+}
+
+/* Claude's notes (markdown) */
+.markdown > :first-child {
+  margin-top: 0;
+}
+.markdown > :last-child {
+  margin-bottom: 0;
+}
+.markdown p,
+.markdown ul,
+.markdown ol {
+  margin: 0.5em 0;
+}
+.markdown ul,
+.markdown ol {
+  padding-left: 1.3em;
+}
+.markdown h1,
+.markdown h2,
+.markdown h3,
+.markdown h4 {
+  margin: 0.9em 0 0.3em;
+  font-size: 1.1rem;
+}
+.markdown a {
+  color: var(--green);
+}
+.markdown code {
+  font-size: 0.9em;
+  background: var(--green-soft);
+  padding: 0 4px;
+  border-radius: 3px;
+}
+.md-table {
+  overflow-x: auto;
+  margin: 0.6em 0;
+}
+.markdown table {
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  width: 100%;
+}
+.markdown th,
+.markdown td {
+  border-bottom: 1px solid var(--line);
+  padding: 6px 10px;
+  text-align: left;
+  vertical-align: top;
+}
+.markdown th {
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--paper);
 }
