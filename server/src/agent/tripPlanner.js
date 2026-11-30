@@ -103,9 +103,11 @@ export function dateContext(tripWindow, today = todayIso()) {
  *   run streams and reports progress: thinking, text, tool_start, tool_end
  * @param {{ start: string, end: string, label: string }} [options.tripWindow] the
  *   month the user named, resolved to real future dates (see resolveTripWindow)
+ * @param {(usage: object) => void} [options.onUsage] receives the running usage
+ *   after each Claude call, even if a limit stops the plan later
  * @param {AbortSignal} [options.signal] cancels the run (e.g. the client went away)
  */
-export async function planTrip(query, { userId, tripWindow, onEvent, signal }) {
+export async function planTrip(query, { userId, tripWindow, onEvent, onUsage, signal }) {
   const streaming = typeof onEvent === "function";
   let itinerary = null;
   let tools = createTools({
@@ -203,6 +205,7 @@ export async function planTrip(query, { userId, tripWindow, onEvent, signal }) {
       usage.cacheReadTokens += message.usage.cache_read_input_tokens ?? 0;
       usage.cacheWriteTokens += message.usage.cache_creation_input_tokens ?? 0;
       usage.estCostUsd = estimateCostUsd(message.model, usage);
+      onUsage?.({ ...usage, model: message.model });
 
       // Never stop on the call that saves the plan, or the finished work is lost.
       const savingPlan = message.content.some(

@@ -14,7 +14,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "node --env-file=.env --test --test-concurrency=1 --test-timeout=30000 test/*.test.js",
-    "test:db:setup": "node --env-file=.env scripts/setup-test-db.js"
+    "test:db:setup": "node --env-file=.env scripts/setup-test-db.js",
+    "eval": "node --env-file=.env eval/run.js"
   },
   "license": "ISC",
   "dependencies": {
