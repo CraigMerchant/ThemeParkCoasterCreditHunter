@@ -5,7 +5,7 @@ export const anthropic = new Anthropic();
 
 // Sonnet 5.5 is the cheaper default. Set CLAUDE_MODEL=claude-opus-5-5 for the
 // strongest planner, or claude-haiku-5-5 for the cheapest.
-export const CLAUDE_MODEL = process.env.CLAUDE_MODEL || "claude-sonnet-5-5";
+export const CLAUDE_MODEL = process.env.CLAUDE_MODEL || "claude-haiku-5-5";
 
 // low | medium | high | xhigh | max. Medium is the suggested start for
 // multi-step tool use on Sonnet 5.5; higher costs more tokens.

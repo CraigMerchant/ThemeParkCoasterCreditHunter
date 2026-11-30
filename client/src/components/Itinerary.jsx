@@ -39,6 +39,17 @@ function Conditions({ conditions }) {
   );
 }
 
+// Opens Theme Park Atlas in a new tab; plain text when there's no link.
+function AtlasLink({ href, children }) {
+  if (!href) return children;
+  return (
+    <a className="atlas-link" href={href} target="_blank" rel="noopener noreferrer">
+      {children}
+      <span className="visually-hidden"> (opens Theme Park Atlas in a new tab)</span>
+    </a>
+  );
+}
+
 function Stop({ stop }) {
   const rideAll = stop.rideAll && RIDE_ALL[stop.rideAll.verdict];
   const verified =
@@ -46,7 +57,9 @@ function Stop({ stop }) {
   return (
     <div className="stop">
       <div className="stop-head">
-        <h4>{stop.parkName}</h4>
+        <h4>
+          <AtlasLink href={stop.parkUrl}>{stop.parkName}</AtlasLink>
+        </h4>
         <span className={`badge ${verified ? "ok" : "warn"}`}>
           {STATUS_LABELS[stop.openingStatus] ?? stop.openingStatus}
           {stop.openingConfidence && stop.openingConfidence !== "high"
@@ -75,7 +88,9 @@ function Stop({ stop }) {
       )}
       <ul className="coasters">
         {stop.newCoasters.map((c) => (
-          <li key={c.rideId}>{c.name}</li>
+          <li key={c.rideId}>
+            <AtlasLink href={c.url}>{c.name}</AtlasLink>
+          </li>
         ))}
       </ul>
     </div>

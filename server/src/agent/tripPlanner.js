@@ -6,6 +6,7 @@ import {
 } from "../lib/anthropic.js";
 import { createTools } from "./tools/index.js";
 import { todayIso } from "../lib/dates.js";
+import { addAtlasLinks } from "../lib/atlasLinks.js";
 import {
   LIMITS,
   LIMIT_MESSAGES,
@@ -242,6 +243,9 @@ export async function planTrip(query, { userId, tripWindow, onEvent, signal }) {
   }
   if (usage.estCostUsd != null)
     usage.estCostUsd = Math.round(usage.estCostUsd * 10000) / 10000;
+
+  // Atlas links come from database slugs, added after Claude is done.
+  if (itinerary) itinerary = await addAtlasLinks(itinerary);
 
   const answer = message.content
     .filter((block) => block.type === "text")

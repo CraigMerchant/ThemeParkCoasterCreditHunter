@@ -57,6 +57,11 @@ describe("planTrip (streaming)", () => {
 
     assert.equal(result.answer, "Here is your plan.");
     assert.equal(result.itinerary.title, "Test trip");
+    assert.equal(
+      result.itinerary.days[0].stops[0].parkUrl,
+      "https://themeparkatlas.app/parks/test-park-near",
+      "links are added from the database",
+    );
     assert.equal(result.stopReason, "end_turn");
     assert.equal(result.limitReached, null);
     assert.equal(result.usage.apiCalls, 3);

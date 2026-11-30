@@ -536,3 +536,22 @@ a {
 a:hover {
   text-decoration: underline;
 }
+
+.atlas-link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 3px;
+}
+.atlas-link:hover {
+  color: var(--green);
+  text-decoration-color: var(--green);
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
