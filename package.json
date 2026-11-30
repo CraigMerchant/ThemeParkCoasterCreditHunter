@@ -1,0 +1,12 @@
+{
+  "name": "credit-hunter",
+  "private": true,
+  "description": "Credit Hunter: Express API (server/) and React app (client/)",
+  "scripts": {
+    "install:all": "npm --prefix server install && npm --prefix client install",
+    "server": "npm --prefix server run dev",
+    "client": "npm --prefix client run dev",
+    "build": "npm --prefix client run build",
+    "start": "npm --prefix server start"
+  }
+}
