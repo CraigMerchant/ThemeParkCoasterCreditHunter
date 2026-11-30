@@ -12,6 +12,7 @@ import {
   rollbackTestTransaction,
   closePool,
   seed,
+  seedQueueHistory,
 } from "./helpers/db.js";
 
 // Run a tool the way the tool runner does: validate (and apply defaults) with
@@ -232,6 +233,21 @@ describe("get_coasters", () => {
     assert.equal(byName["Gentle Loop"].minHeightCm, null);
   });
 
+  it("adds recorded queue times where there are any", async () => {
+    await seedQueueHistory(ids);
+    const result = await call(tools.get_coasters, {
+      parkIds: [ids.parks.near],
+    });
+    const byName = Object.fromEntries(result.coasters.map((c) => [c.name, c]));
+    // The flagged 300-minute day is ignored; closed and down slots don't count.
+    assert.deepEqual(byName["Wood Beast"].queue, {
+      typicalWaitMin: 30,
+      peakWaitMin: 30,
+      daysOfData: 2,
+    });
+    assert.equal(byName["Family Flyer"].queue, null);
+  });
+
   it("works across several parks", async () => {
     const result = await call(tools.get_coasters, {
       parkIds: [ids.parks.near, ids.parks.far],
@@ -279,17 +295,48 @@ describe("check_opening", () => {
   it("adds crowd level, a label and minutes per coaster", async () => {
     const { days } = await run(DAY_HOT, DAY_EMPTY);
     const byDate = Object.fromEntries(days.map((d) => [d.date, d]));
+    // No queue history seeded here, so these are the crowd-level guesses.
     assert.deepEqual(byDate[DAY_HOT].crowd, {
       level: 3,
       label: "quiet",
       estMinutesPerCoaster: 15,
+      expectedWaitMin: null,
+      queueSource: "crowd_estimate",
     });
     assert.deepEqual(byDate[DAY_MILD].crowd, {
       level: 9,
       label: "very busy",
       estMinutesPerCoaster: 75,
+      expectedWaitMin: null,
+      queueSource: "crowd_estimate",
     });
     assert.equal(byDate[DAY_EMPTY].crowd.label, "unknown");
+  });
+
+  it("uses recorded queue times, scaled to the day's crowd level, when the park has them", async () => {
+    await seedQueueHistory(ids);
+    const { days } = await run(DAY_HOT, DAY_EMPTY);
+    const byDate = Object.fromEntries(days.map((d) => [d.date, d]));
+    // History: typical wait 30 min at an average crowd of 5.
+    // Crowd 3: 30 x 3/5 = 18 min wait, +10 ride and walk = 28, rounded to 30.
+    assert.deepEqual(byDate[DAY_HOT].crowd, {
+      level: 3,
+      label: "quiet",
+      estMinutesPerCoaster: 30,
+      expectedWaitMin: 18,
+      queueSource: "queue_history",
+      coastersWithQueueData: 1,
+    });
+    // Crowd 9: 30 x 9/5 = 54, +10 = 64, rounded to 65.
+    assert.equal(byDate[DAY_MILD].crowd.estMinutesPerCoaster, 65);
+    // No crowd prediction: the typical wait as recorded, 30 + 10.
+    assert.equal(byDate[DAY_EMPTY].crowd.estMinutesPerCoaster, 40);
+  });
+
+  it("keeps the crowd-level guess for parks without queue history", async () => {
+    await seedQueueHistory(ids);
+    const { days } = await run(DAY_HOT, DAY_HOT, [ids.parks.far]);
+    assert.equal(days[0].crowd.queueSource, "crowd_estimate");
   });
 
   it("adds likely weather with flags for rain, heat and wind", async () => {

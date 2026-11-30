@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { betaZodTool } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { query } from "../../lib/db.js";
+import { rideQueueStats } from "../../lib/queueHistory.js";
 
 const THRILL_LEVELS = ["VeryLow", "Low", "Medium", "High", "VeryHigh"];
 
@@ -16,7 +17,8 @@ export function getCoastersTool({ userId }) {
     description:
       "Gets the roller coasters at one or more parks, with stats and whether the user has already ridden each one. " +
       "Filters: only new coasters (default), exclude kiddie/junior coasters, exclude family coasters, minimum thrill level, " +
-      "coaster type, minimum height requirement. Only operating coasters are returned unless includeClosed is true.",
+      "coaster type, minimum height requirement. Only operating coasters are returned unless includeClosed is true. " +
+      "Coasters with recorded queue times include queue: typicalWaitMin, peakWaitMin and daysOfData (null when there is no history).",
     inputSchema: z.object({
       parkIds: z
         .array(z.number().int())
@@ -90,7 +92,21 @@ export function getCoastersTool({ userId }) {
           input.minHeightRequirementCm ?? null,
         ],
       );
-      return JSON.stringify({ count: rows.length, coasters: rows });
+      const queues = await rideQueueStats(rows.map((r) => Number(r.rideId)));
+      const coasters = rows.map((r) => {
+        const q = queues.get(Number(r.rideId));
+        return {
+          ...r,
+          queue: q
+            ? {
+                typicalWaitMin: q.typicalWaitMin,
+                peakWaitMin: q.peakWaitMin,
+                daysOfData: q.daysOfData,
+              }
+            : null,
+        };
+      });
+      return JSON.stringify({ count: coasters.length, coasters });
     },
   });
 }

@@ -2,6 +2,7 @@ import { z } from "zod";
 import { betaZodTool } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { query } from "../../lib/db.js";
 import { assertNotPast } from "../../lib/dates.js";
+import { minutesPerCoaster, parkQueueStats } from "../../lib/queueHistory.js";
 
 const MAX_DAYS = 21;
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD");
@@ -13,16 +14,9 @@ const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD");
 // Each day also gets the likely weather (ParkClimateNormals, ~10-year averages
 // for that day of the year) and the predicted crowd level (ParkCalendarDays).
 
-// Rough minutes per coaster (queue + ride + walking) by crowd level. A planning
-// heuristic, not measured data.
-function minutesPerCoaster(crowdLevel) {
-  if (crowdLevel == null) return 35;
-  if (crowdLevel <= 3) return 15;
-  if (crowdLevel <= 5) return 25;
-  if (crowdLevel <= 7) return 40;
-  if (crowdLevel <= 8) return 55;
-  return 75;
-}
+// Minutes per coaster (queue + ride + walking) come from the park's recorded
+// queue times when it has any, scaled to the day's crowd level, and otherwise
+// from a crowd-level guess (see lib/queueHistory.js).
 
 const CROWD_LABELS = {
   1: "very quiet",
@@ -49,7 +43,7 @@ function weatherFlags(w) {
   return flags;
 }
 
-function shapeDay(row) {
+function shapeDay(row, queueStats) {
   const {
     avgHighC,
     avgLowC,
@@ -75,12 +69,17 @@ function shapeDay(row) {
           basis: "climate average for this day of the year",
         };
   if (weather) weather.flags = weatherFlags(weather);
+  const parkStats = queueStats.get(Number(day.parkId));
+  const estimate = minutesPerCoaster(crowdLevel, parkStats);
   return {
     ...day,
     crowd: {
       level: crowdLevel,
       label: CROWD_LABELS[crowdLevel] ?? "unknown",
-      estMinutesPerCoaster: minutesPerCoaster(crowdLevel),
+      estMinutesPerCoaster: estimate.minutes,
+      expectedWaitMin: estimate.expectedWaitMin,
+      queueSource: estimate.source,
+      ...(parkStats && { coastersWithQueueData: parkStats.coastersWithData }),
     },
     weather,
   };
@@ -93,8 +92,10 @@ export function checkOpeningTool() {
       `Checks whether parks are open on each day of a date range (up to ${MAX_DAYS} days). ` +
       "Each day has a status: open, closed, likely_open, likely_closed, unknown or private_event; a source " +
       '("schedule" = published hours, "calendar" = prediction with a confidence level); opening hours when known; ' +
-      "a predicted crowd level from 1 to 10 with a rough estMinutesPerCoaster (queue + ride) for judging how many " +
-      "coasters fit in the day; and the likely weather from climate averages (high/low, rain chance, heat, wind, " +
+      "a predicted crowd level from 1 to 10 with estMinutesPerCoaster (queue + ride + walk) for judging how many " +
+      'coasters fit in the day. queueSource says where that came from: "queue_history" (recorded waits at this park, ' +
+      'scaled to the day\'s crowd level, with expectedWaitMin) or "crowd_estimate" (a rough guess from the crowd level); ' +
+      "and the likely weather from climate averages (high/low, rain chance, heat, wind, " +
       'with flags like "rain likely" or "windy"). Treat likely_open with low confidence as unverified.',
     inputSchema: z.object({
       parkIds: z.array(z.number().int()).min(1).max(20),
@@ -152,7 +153,10 @@ export function checkOpeningTool() {
           ORDER BY d.park, d.day`,
         [parkIds, startDate, endDate],
       );
-      return JSON.stringify({ days: rows.map(shapeDay) });
+      const queueStats = await parkQueueStats(parkIds);
+      return JSON.stringify({
+        days: rows.map((row) => shapeDay(row, queueStats)),
+      });
     },
   });
 }

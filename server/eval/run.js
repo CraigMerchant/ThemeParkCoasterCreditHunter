@@ -17,11 +17,15 @@ import { resolveTripWindow } from "../src/lib/dates.js";
 import { pool } from "../src/lib/db.js";
 
 const args = process.argv.slice(2);
-const caseArg = args.includes("--case") ? args[args.indexOf("--case") + 1] ?? "" : null;
+const caseArg = args.includes("--case")
+  ? (args[args.indexOf("--case") + 1] ?? "")
+  : null;
 const only = caseArg?.split(",").filter(Boolean);
 const cases = only ? CASES.filter((c) => only.includes(c.id)) : CASES;
 if (only && cases.length !== only.length) {
-  throw new Error(`Unknown case in --case. Known cases: ${CASES.map((c) => c.id).join(", ")}`);
+  throw new Error(
+    `Unknown case in --case. Known cases: ${CASES.map((c) => c.id).join(", ")}`,
+  );
 }
 
 if (args.includes("--dry-run")) {
@@ -32,8 +36,10 @@ if (args.includes("--dry-run")) {
 }
 
 const userId = process.env.EVAL_USER_ID || process.env.DEFAULT_USER_ID;
-if (!process.env.ANTHROPIC_API_KEY) throw new Error("ANTHROPIC_API_KEY is not set in server/.env");
-if (!userId) throw new Error("Set DEFAULT_USER_ID (or EVAL_USER_ID) in server/.env");
+if (!process.env.ANTHROPIC_API_KEY)
+  throw new Error("ANTHROPIC_API_KEY is not set in server/.env");
+if (!userId)
+  throw new Error("Set DEFAULT_USER_ID (or EVAL_USER_ID) in server/.env");
 
 const money = (n) => (n == null ? "n/a" : `$${n.toFixed(4)}`);
 const camel = (u) => ({
@@ -51,7 +57,13 @@ console.log(
 const results = [];
 for (const testCase of cases) {
   const started = Date.now();
-  const result = { id: testCase.id, query: testCase.query, checks: [], costUsd: 0, error: null };
+  const result = {
+    id: testCase.id,
+    query: testCase.query,
+    checks: [],
+    costUsd: 0,
+    error: null,
+  };
   let planUsage = null;
   try {
     const verdict = await checkTopic(testCase.query, {
@@ -59,7 +71,8 @@ for (const testCase of cases) {
         result.costUsd += estimateCostUsd(model, camel(u)) ?? 0;
       },
     });
-    if (!verdict.onTopic) throw new Error(`guard rejected it: ${verdict.reason}`);
+    if (!verdict.onTopic)
+      throw new Error(`guard rejected it: ${verdict.reason}`);
     const plan = await planTrip(testCase.query, {
       userId,
       tripWindow: resolveTripWindow(verdict),
@@ -75,7 +88,10 @@ for (const testCase of cases) {
   result.costUsd += planUsage?.estCostUsd ?? 0;
   result.apiCalls = planUsage?.apiCalls ?? 0;
   result.seconds = Math.round((Date.now() - started) / 1000);
-  result.pass = !result.error && result.checks.length > 0 && result.checks.every((c) => c.pass);
+  result.pass =
+    !result.error &&
+    result.checks.length > 0 &&
+    result.checks.every((c) => c.pass);
   results.push(result);
 
   console.log(
@@ -83,7 +99,8 @@ for (const testCase of cases) {
   );
   if (result.error) console.log(`      error: ${result.error}`);
   for (const c of result.checks) {
-    if (!c.pass) for (const p of c.problems) console.log(`      ${c.check}: ${p}`);
+    if (!c.pass)
+      for (const p of c.problems) console.log(`      ${c.check}: ${p}`);
     for (const n of c.notes) console.log(`      note (${c.check}): ${n}`);
   }
 }
@@ -96,11 +113,17 @@ const totalCost = results.reduce((sum, r) => sum + r.costUsd, 0);
 console.log("\nBy check:");
 for (const name of [...new Set(allChecks.map((c) => c.check))]) {
   const these = allChecks.filter((c) => c.check === name);
-  console.log(`  ${name.padEnd(14)} ${these.filter((c) => c.pass).length}/${these.length}`);
+  console.log(
+    `  ${name.padEnd(14)} ${these.filter((c) => c.pass).length}/${these.length}`,
+  );
 }
 const pct = Math.round((passed / results.length) * 100);
-console.log(`\nPass rate: ${passed}/${results.length} cases (${pct}%), ${checksPassed}/${allChecks.length} checks`);
-console.log(`Cost: ${money(totalCost)} this run, ${money(totalCost / results.length)} per plan on average`);
+console.log(
+  `\nPass rate: ${passed}/${results.length} cases (${pct}%), ${checksPassed}/${allChecks.length} checks`,
+);
+console.log(
+  `Cost: ${money(totalCost)} this run, ${money(totalCost / results.length)} per plan on average`,
+);
 
 const stamp = new Date().toISOString().replace(/[:.]/g, "-");
 const dir = new URL("./results/", import.meta.url);
@@ -108,7 +131,15 @@ mkdirSync(dir, { recursive: true });
 writeFileSync(
   new URL(`${stamp}.json`, dir),
   JSON.stringify(
-    { model: CLAUDE_MODEL, guardModel: GUARD_MODEL, ranAt: new Date().toISOString(), passed, total: results.length, totalCostUsd: totalCost, results },
+    {
+      model: CLAUDE_MODEL,
+      guardModel: GUARD_MODEL,
+      ranAt: new Date().toISOString(),
+      passed,
+      total: results.length,
+      totalCostUsd: totalCost,
+      results,
+    },
     null,
     2,
   ),

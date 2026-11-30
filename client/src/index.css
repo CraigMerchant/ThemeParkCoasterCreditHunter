@@ -555,3 +555,65 @@ a:hover {
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+/* Map */
+.trip-map {
+  margin: 20px 0 8px;
+}
+.trip-map .trip-map-canvas {
+  height: 380px;
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font: inherit;
+}
+.trip-pin span {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 2px solid #fffdf7;
+  border-radius: 50%;
+  color: #fffdf7;
+  font-size: 11px;
+  font-weight: 700;
+  box-shadow: 0 1px 4px rgba(23, 52, 47, 0.35);
+}
+.map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.map-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.legend-swatch,
+.day-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.day-swatch {
+  align-self: center;
+  margin-right: -2px;
+}
+.legend-note {
+  font-style: italic;
+}
+.queue-source {
+  margin: 4px 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.coasters .wait {
+  color: var(--muted);
+  font-size: 0.85rem;
+}

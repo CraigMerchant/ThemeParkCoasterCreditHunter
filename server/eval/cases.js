@@ -11,40 +11,46 @@
 export const CASES = [
   {
     id: "amsterdam-may",
-    query: "I've got 4 days in May, flying into Amsterdam. Get me as many new credits as possible, and I'd rather skip kiddie coasters.",
+    query:
+      "I've got 4 days in May, flying into Amsterdam. Get me as many new credits as possible, and I'd rather skip kiddie coasters.",
     maxDays: 4,
     month: 5,
     excludeKiddie: true,
   },
   {
     id: "orlando-thrills",
-    query: "A long weekend in Orlando in March. Big thrill coasters only, I don't care about the rest.",
+    query:
+      "A long weekend in Orlando in March. Big thrill coasters only, I don't care about the rest.",
     maxDays: 4,
     month: 3,
     minThrillLevel: "High",
   },
   {
     id: "london-day-trip",
-    query: "One day trip from London in July. No family coasters please, I want proper thrills.",
+    query:
+      "One day trip from London in July. No family coasters please, I want proper thrills.",
     maxDays: 1,
     month: 7,
     excludeFamily: true,
   },
   {
     id: "paris-3-days",
-    query: "Three days near Paris in June to rack up as many new coasters as I can.",
+    query:
+      "Three days near Paris in June to rack up as many new coasters as I can.",
     maxDays: 3,
     month: 6,
   },
   {
     id: "tokyo-2-days",
-    query: "Two days in Tokyo in April. Which parks give me the most new credits?",
+    query:
+      "Two days in Tokyo in April. Which parks give me the most new credits?",
     maxDays: 2,
     month: 4,
   },
   {
     id: "ohio-week",
-    query: "A week around Ohio in August, starting from Cleveland. Skip the kiddie rides.",
+    query:
+      "A week around Ohio in August, starting from Cleveland. Skip the kiddie rides.",
     maxDays: 7,
     month: 8,
     excludeKiddie: true,
@@ -57,7 +63,8 @@ export const CASES = [
   },
   {
     id: "socal-october",
-    query: "3 days in Los Angeles in October, as many new coasters as possible but no kiddie coasters.",
+    query:
+      "3 days in Los Angeles in October, as many new coasters as possible but no kiddie coasters.",
     maxDays: 3,
     month: 10,
     excludeKiddie: true,

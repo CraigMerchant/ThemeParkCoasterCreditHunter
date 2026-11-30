@@ -1,10 +1,14 @@
 import { query } from "./db.js";
 
 // Links into Theme Park Atlas, built from database slugs (never from Claude).
-export const ATLAS_BASE_URL = (process.env.ATLAS_BASE_URL || "https://themeparkatlas.app").replace(/\/$/, "");
+export const ATLAS_BASE_URL = (
+  process.env.ATLAS_BASE_URL || "https://themeparkatlas.app"
+).replace(/\/$/, "");
 
-export const parkUrl = (parkSlug) => `${ATLAS_BASE_URL}/parks/${encodeURIComponent(parkSlug)}`;
-export const rideUrl = (parkSlug, rideSlug) => `${parkUrl(parkSlug)}/rides/${encodeURIComponent(rideSlug)}`;
+export const parkUrl = (parkSlug) =>
+  `${ATLAS_BASE_URL}/parks/${encodeURIComponent(parkSlug)}`;
+export const rideUrl = (parkSlug, rideSlug) =>
+  `${parkUrl(parkSlug)}/rides/${encodeURIComponent(rideSlug)}`;
 
 /**
  * Returns a copy of the itinerary with parkUrl on each stop and url on each
@@ -13,10 +17,15 @@ export const rideUrl = (parkSlug, rideSlug) => `${parkUrl(parkSlug)}/rides/${enc
 export async function addAtlasLinks(itinerary) {
   const stops = itinerary.days.flatMap((d) => d.stops);
   const parkIds = [...new Set(stops.map((s) => s.parkId))];
-  const rideIds = [...new Set(stops.flatMap((s) => s.newCoasters.map((c) => c.rideId)))];
+  const rideIds = [
+    ...new Set(stops.flatMap((s) => s.newCoasters.map((c) => c.rideId))),
+  ];
 
   const [parks, rides] = await Promise.all([
-    query(`SELECT "ID"::int AS id, "Slug" AS slug FROM "ThemeParks" WHERE "ID" = ANY($1::bigint[])`, [parkIds]),
+    query(
+      `SELECT "ID"::int AS id, "Slug" AS slug FROM "ThemeParks" WHERE "ID" = ANY($1::bigint[])`,
+      [parkIds],
+    ),
     // Use the ride's own park slug, so a ride listed under the wrong stop still links correctly.
     query(
       `SELECT r."ID"::int AS id, r."Slug" AS slug, p."Slug" AS "parkSlug"
@@ -34,7 +43,9 @@ export async function addAtlasLinks(itinerary) {
       ...day,
       stops: day.stops.map((stop) => ({
         ...stop,
-        parkUrl: parkSlugs.has(stop.parkId) ? parkUrl(parkSlugs.get(stop.parkId)) : null,
+        parkUrl: parkSlugs.has(stop.parkId)
+          ? parkUrl(parkSlugs.get(stop.parkId))
+          : null,
         newCoasters: stop.newCoasters.map((c) => {
           const ride = rideSlugs.get(c.rideId);
           return { ...c, url: ride ? rideUrl(ride.parkSlug, ride.slug) : null };

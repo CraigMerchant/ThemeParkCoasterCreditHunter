@@ -1,3 +1,5 @@
+import TripMap, { dayColor } from "./TripMap.jsx";
+
 const STATUS_LABELS = {
   open: "Open",
   likely_open: "Likely open",
@@ -43,9 +45,17 @@ function Conditions({ conditions }) {
 function AtlasLink({ href, children }) {
   if (!href) return children;
   return (
-    <a className="atlas-link" href={href} target="_blank" rel="noopener noreferrer">
+    <a
+      className="atlas-link"
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
       {children}
-      <span className="visually-hidden"> (opens Theme Park Atlas in a new tab)</span>
+      <span className="visually-hidden">
+        {" "}
+        (opens Theme Park Atlas in a new tab)
+      </span>
     </a>
   );
 }
@@ -78,6 +88,13 @@ function Stop({ stop }) {
         </span>
       </p>
       <Conditions conditions={stop.conditions} />
+      {stop.queueSource && (
+        <p className="queue-source">
+          {stop.queueSource === "queue_history"
+            ? "Queue times based on recorded waits at this park"
+            : "Queue times estimated from the crowd level (no recorded waits yet)"}
+        </p>
+      )}
       {rideAll && (
         <p className={`ride-all ${rideAll.tone}`}>
           <strong>{rideAll.label}</strong>
@@ -90,6 +107,9 @@ function Stop({ stop }) {
         {stop.newCoasters.map((c) => (
           <li key={c.rideId}>
             <AtlasLink href={c.url}>{c.name}</AtlasLink>
+            {c.typicalWaitMin != null && (
+              <span className="wait"> · ~{c.typicalWaitMin} min wait</span>
+            )}
           </li>
         ))}
       </ul>
@@ -140,10 +160,17 @@ export default function Itinerary({ result }) {
         </div>
       )}
 
+      <TripMap days={itinerary.days} />
+
       <div className="days">
-        {itinerary.days.map((day) => (
+        {itinerary.days.map((day, i) => (
           <article className="day" key={day.dayNumber}>
             <h3>
+              <span
+                className="day-swatch"
+                style={{ background: dayColor(i) }}
+                aria-hidden="true"
+              />
               Day {day.dayNumber}
               {day.date && (
                 <span className="date">

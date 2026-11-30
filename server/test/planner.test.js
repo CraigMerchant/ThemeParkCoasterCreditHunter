@@ -143,7 +143,12 @@ describe("planTrip (streaming)", () => {
     delete broken.days[0].stops[0].rideAll; // fails ItinerarySchema before run()
     fakeClaude.push(
       streamReply([{ tool: "save_itinerary", input: broken }]),
-      streamReply([{ tool: "save_itinerary", input: validPlan({ parkId: ids.parks.near }) }]),
+      streamReply([
+        {
+          tool: "save_itinerary",
+          input: validPlan({ parkId: ids.parks.near }),
+        },
+      ]),
       streamReply([{ text: "Saved." }]),
     );
     const { events, onEvent } = collectEvents();

@@ -1,0 +1,84 @@
+flowchart TD
+    user(["You type a trip<br/>'4 days in May from Amsterdam, no kiddie coasters'"])
+
+    subgraph CLIENT["1 · React app (client/)"]
+        form["Query form<br/>10–1000 characters"]
+    end
+
+    subgraph CHECKS["2 · API checks before any planning (server/src/routes/trips.js)"]
+        rate["Rate limit<br/>10 plans per 15 min per IP"]
+        length["Length<br/>10–1000 characters"]
+        guard["Topic, trip length and month<br/>Claude Haiku 5.5, structured output"]
+        window["Dates worked out in code<br/>'May' asked in November → May 2027"]
+    end
+
+    rejected["Friendly error in the app<br/>429 · 400 · 422 off topic or over 14 days · 503"]
+
+    subgraph PLANNER["3 · Planner (server/src/agent/tripPlanner.js)"]
+        claude["Claude Sonnet 5.5 tool loop<br/>cached prompt + today's date + trip window<br/><i>stops at 3 min · 15 calls · $0.50</i>"]
+    end
+
+    subgraph SKILLS["4 · Skills Claude can call (server/src/agent/tools/)"]
+        direction LR
+        t1["get_ride_log<br/>what you've ridden"]
+        t2["find_parks_near<br/>parks in range"]
+        t3["get_coasters<br/>filters + queue history"]
+        t4["check_opening<br/>hours, weather, crowds"]
+        t5["get_travel_time<br/>drive times"]
+        t6["save_itinerary<br/>the final plan"]
+    end
+
+    subgraph DATA["Data"]
+        direction LR
+        pg[("Postgres<br/>ride log, parks, coasters, calendars,<br/>climate, queue history")]
+        osrm[("OSRM<br/>roads and drive times")]
+    end
+
+    enrich["5 · Facts added in code<br/>Atlas links, coordinates, queue source, driving routes"]
+
+    subgraph UI["6 · Back in the React app"]
+        direction LR
+        progress["Live progress panel<br/>each step + Claude's reasoning"]
+        result["Itinerary<br/>crowds, weather, queue times,<br/>'can I ride them all?'"]
+        map["Map<br/>pins and routes per day"]
+    end
+
+    anthropic[["Claude API<br/>(Anthropic)"]]
+    atlas[["themeparkatlas.app<br/>park and ride pages"]]
+    osm[["OpenStreetMap<br/>map tiles"]]
+
+    user --> form
+    form -- "POST /api/trips/plan/stream" --> rate
+    rate --> length --> guard --> window
+    rate -. "fails" .-> rejected
+    length -. "fails" .-> rejected
+    guard -. "fails" .-> rejected
+    guard <--> anthropic
+    window --> claude
+    claude <--> anthropic
+    claude -- "tool calls" --> SKILLS
+    t1 & t2 & t3 & t4 --> pg
+    t5 --> osrm
+    t6 --> enrich
+    enrich --> pg
+    enrich --> osrm
+    claude -. "streamed as it works" .-> progress
+    enrich -- "finished plan" --> result
+    result --> map
+    map --> osm
+    result -- "links open in a new tab" --> atlas
+
+    classDef client fill:#e9f0e9,stroke:#24634f,color:#17342f
+    classDef box fill:#fffffc,stroke:#71807a,color:#17342f
+    classDef check fill:#fbf6ec,stroke:#b0783b,color:#17342f
+    classDef skill fill:#fffdf7,stroke:#b0783b,color:#17342f
+    classDef data fill:#f4f6f0,stroke:#71807a,color:#17342f
+    classDef ext fill:#17342f,stroke:#17342f,color:#fffdf7
+    classDef bad fill:#fbf3f0,stroke:#a13e35,color:#a13e35
+    class user,form,progress,result,map client
+    class window,claude,enrich box
+    class rate,length,guard check
+    class t1,t2,t3,t4,t5,t6 skill
+    class pg,osrm data
+    class anthropic,atlas,osm ext
+    class rejected bad

@@ -218,3 +218,58 @@ export async function seed() {
     },
   };
 }
+
+// 96 quarter-hour slots: `value` from 10:00 for `slots` slots, `closed` before
+// and after opening, NULL overnight.
+function waits(value, slots = 32, closed = -1) {
+  const day = Array(96).fill(null);
+  for (let i = 36; i < 44; i++) day[i] = closed;
+  for (let i = 40; i < 40 + slots; i++) day[i] = value;
+  return day;
+}
+
+/**
+ * Recorded queue times for Wood Beast at the near park: one day at 20 min
+ * (crowd 4), one at 40 min (crowd 6), and a flagged "stuck" day at 300 min
+ * that must be ignored. Typical wait 30, history crowd 5.
+ */
+export async function seedQueueHistory(ids) {
+  const recent = async (daysAgo) =>
+    (
+      await client.query(
+        `SELECT to_char(current_date - $1::int, 'YYYY-MM-DD') AS d`,
+        [daysAgo],
+      )
+    ).rows[0].d;
+  const [d1, d2, d3] = [await recent(10), await recent(11), await recent(12)];
+  await insert("RideQueueDays", {
+    RideID: ids.rides.wood,
+    LocalDate: d1,
+    Waits: waits(20),
+  });
+  await insert("RideQueueDays", {
+    RideID: ids.rides.wood,
+    LocalDate: d2,
+    Waits: waits(40, 32, -2),
+  });
+  await insert("RideQueueDays", {
+    RideID: ids.rides.wood,
+    LocalDate: d3,
+    Waits: waits(300),
+    Flags: 2,
+  });
+  for (const [day, crowd] of [
+    [d1, 4],
+    [d2, 6],
+    [d3, 10],
+  ]) {
+    await insert("ParkCalendarDays", {
+      ThemeParkID: ids.parks.near,
+      LocalDate: day,
+      Status: "open",
+      CrowdLevel: crowd,
+      Confidence: "high",
+      ModelVersion: "test",
+    });
+  }
+}

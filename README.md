@@ -7,6 +7,104 @@ A trip planner for roller coaster fans. Claude plans trips that get you the most
 - `server/` is the Express API (Node.js, Claude SDK, Postgres).
 - `client/` is the React app (Vite), styled to match Theme Park Atlas.
 
+## How it works
+
+A request goes from the app through the API's checks, then to Claude, which calls the skills (tools) until the plan is saved. Progress streams back to the app as it happens. The same diagram is in [`docs/flow.png`](docs/flow.png) and [`docs/flow.svg`](docs/flow.svg); its source is [`docs/flow.mmd`](docs/flow.mmd).
+
+```mermaid
+flowchart TD
+    user(["You type a trip<br/>'4 days in May from Amsterdam, no kiddie coasters'"])
+
+    subgraph CLIENT["1 · React app (client/)"]
+        form["Query form<br/>10–1000 characters"]
+    end
+
+    subgraph CHECKS["2 · API checks before any planning (server/src/routes/trips.js)"]
+        rate["Rate limit<br/>10 plans per 15 min per IP"]
+        length["Length<br/>10–1000 characters"]
+        guard["Topic, trip length and month<br/>Claude Haiku 5.5, structured output"]
+        window["Dates worked out in code<br/>'May' asked in November → May 2027"]
+    end
+
+    rejected["Friendly error in the app<br/>429 · 400 · 422 off topic or over 14 days · 503"]
+
+    subgraph PLANNER["3 · Planner (server/src/agent/tripPlanner.js)"]
+        claude["Claude Sonnet 5.5 tool loop<br/>cached prompt + today's date + trip window<br/><i>stops at 3 min · 15 calls · $0.50</i>"]
+    end
+
+    subgraph SKILLS["4 · Skills Claude can call (server/src/agent/tools/)"]
+        direction LR
+        t1["get_ride_log<br/>what you've ridden"]
+        t2["find_parks_near<br/>parks in range"]
+        t3["get_coasters<br/>filters + queue history"]
+        t4["check_opening<br/>hours, weather, crowds"]
+        t5["get_travel_time<br/>drive times"]
+        t6["save_itinerary<br/>the final plan"]
+    end
+
+    subgraph DATA["Data"]
+        direction LR
+        pg[("Postgres<br/>ride log, parks, coasters, calendars,<br/>climate, queue history")]
+        osrm[("OSRM<br/>roads and drive times")]
+    end
+
+    enrich["5 · Facts added in code<br/>Atlas links, coordinates, queue source, driving routes"]
+
+    subgraph UI["6 · Back in the React app"]
+        direction LR
+        progress["Live progress panel<br/>each step + Claude's reasoning"]
+        result["Itinerary<br/>crowds, weather, queue times,<br/>'can I ride them all?'"]
+        map["Map<br/>pins and routes per day"]
+    end
+
+    anthropic[["Claude API<br/>(Anthropic)"]]
+    atlas[["themeparkatlas.app<br/>park and ride pages"]]
+    osm[["OpenStreetMap<br/>map tiles"]]
+
+    user --> form
+    form -- "POST /api/trips/plan/stream" --> rate
+    rate --> length --> guard --> window
+    rate -. "fails" .-> rejected
+    length -. "fails" .-> rejected
+    guard -. "fails" .-> rejected
+    guard <--> anthropic
+    window --> claude
+    claude <--> anthropic
+    claude -- "tool calls" --> SKILLS
+    t1 & t2 & t3 & t4 --> pg
+    t5 --> osrm
+    t6 --> enrich
+    enrich --> pg
+    enrich --> osrm
+    claude -. "streamed as it works" .-> progress
+    enrich -- "finished plan" --> result
+    result --> map
+    map --> osm
+    result -- "links open in a new tab" --> atlas
+
+    classDef client fill:#e9f0e9,stroke:#24634f,color:#17342f
+    classDef box fill:#fffffc,stroke:#71807a,color:#17342f
+    classDef check fill:#fbf6ec,stroke:#b0783b,color:#17342f
+    classDef skill fill:#fffdf7,stroke:#b0783b,color:#17342f
+    classDef data fill:#f4f6f0,stroke:#71807a,color:#17342f
+    classDef ext fill:#17342f,stroke:#17342f,color:#fffdf7
+    classDef bad fill:#fbf3f0,stroke:#a13e35,color:#a13e35
+    class user,form,progress,result,map client
+    class window,claude,enrich box
+    class rate,length,guard check
+    class t1,t2,t3,t4,t5,t6 skill
+    class pg,osrm data
+    class anthropic,atlas,osm ext
+    class rejected bad
+```
+
+1. **React app:** you describe the trip.
+2. **API checks:** rate limit, length, then a quick Claude Haiku 5.5 check that the request is a park trip, how long it is and which month. Code turns the month into real future dates. Anything that fails gets a friendly error and Claude Sonnet is never called.
+3. **Planner:** Claude Sonnet 5.5 works out the trip in a loop, within the time, call and cost limits.
+4. **Skills:** each call reads Postgres (ride log, parks, coasters, calendars, weather, queue history) or OSRM (drive times).
+5. **Facts added in code:** once the plan is saved, the server adds the Atlas links, park coordinates, queue sources and driving routes.
+6. **Back in the app:** progress shows live while Claude works; then the itinerary, the map and the Atlas links.
+
 ## Requirements
 
 Node.js 20 or newer, and a Postgres database. The test database setup also needs `pg_dump` and `psql` on your path.
@@ -36,7 +134,7 @@ npm run client   # app on http://localhost:5174
 
 In dev, Vite forwards `/api` to the API, so there's no CORS setup. To point the app at a different API, set `VITE_API_URL`. `npm run build` builds the client and `npm start` runs the API without watching.
 
-The app streams progress while it plans (each tool step, plus a summary of Claude's reasoning) and has a Cancel button. In the finished plan, park and coaster names link to their Theme Park Atlas pages.
+The app streams progress while it plans (each tool step, plus a summary of Claude's reasoning) and has a Cancel button. In the finished plan, park and coaster names link to their Theme Park Atlas pages, and a map (Leaflet with OpenStreetMap tiles) shows each day's parks as numbered pins in a colour per day, with the day's driving route. Dashed grey lines are the moves between days; a dashed coloured line means no road route was available. Each park says whether its queue times come from recorded waits or the crowd-level guess, and coasters with recorded waits show their typical wait.
 
 ## Tests
 
@@ -57,6 +155,7 @@ What's covered:
 
 - `tools.test.js`: every tool, with its filters and edge cases.
 - `atlasLinks.test.js`: the Theme Park Atlas links.
+- `enrichItinerary.test.js`: coordinates, routes, queue sources and the queue-time maths.
 - `guard.test.js`: the topic guard.
 - `planner.test.js`: the planner loop, its request settings, tool errors and the spending limits.
 - `routes.test.js`: both endpoints, including streaming and every guardrail.
@@ -139,12 +238,17 @@ All paths are inside `server/`.
 - `src/agent/tools/` holds the tools (skills) Claude can call. Each is a `betaZodTool` registered in `index.js`:
   - `get_ride_log` returns the user's ridden coasters (`UserRiddenRides`).
   - `find_parks_near` lists operating parks within a radius, with operating and new-for-the-user coaster counts.
-  - `get_coasters` lists a park's coasters with stats and filters (only new, exclude kiddie/junior, exclude family, minimum thrill level, coaster type, minimum height requirement).
+  - `get_coasters` lists a park's coasters with stats and filters (only new, exclude kiddie/junior, exclude family, minimum thrill level, coaster type, minimum height requirement). Coasters with recorded queue times include `queue` (typical wait, typical daily peak, days of data).
   - `check_opening` gives each park's status per day, for up to 21 days. It uses published hours from `ParkSchedules` first, otherwise the predicted status from `ParkCalendarDays`, plus season notes from `ParkSeasons`. Each day also has:
     - the likely weather, from `ParkClimateNormals` climate averages, with flags such as rain likely, hot or windy;
-    - the predicted crowd level, from `ParkCalendarDays`, with a rough minutes-per-coaster estimate that Claude uses to judge whether all the new coasters fit in the day.
+    - the predicted crowd level, from `ParkCalendarDays`, and `estMinutesPerCoaster`, which Claude uses to judge whether all the new coasters fit in the day. `queueSource` says where that came from:
+      - `queue_history`: the park's recorded waits in `RideQueueDays` (last 120 days, skipping days flagged as jump or stuck, counting only posted waits). The park's typical wait is scaled by the day's crowd level against the average crowd level on the recorded days (between 0.5x and 2.5x), then 10 minutes are added for riding and walking.
+      - `crowd_estimate`: when the park has no recorded waits, a guess from the crowd level alone (15 minutes when quiet up to 75 at peak).
   - `get_travel_time` returns a drive-time and distance matrix for up to 10 points via OSRM (`OSRM_URL`; the default is the public demo server, which is rate limited). If OSRM is unreachable it falls back to straight-line estimates marked `estimated`.
   - `save_itinerary` takes the final plan in a fixed JSON shape (see `ItinerarySchema` in `saveItinerary.js`). Each stop includes `conditions` (crowds, temperature, rain chance and a one-line summary) and `rideAll` (comfortable, tight or unlikely, with what to ride first). The plan is returned as `itinerary` in the response and isn't stored.
+- `src/lib/enrichItinerary.js` adds facts to a saved plan after Claude is done: the Atlas links, park coordinates, each stop's `queueSource`, each coaster's `typicalWaitMin`, and a `route` per day for the map.
+- `src/lib/queueHistory.js` reads `RideQueueDays` and works out the queue estimates.
+- `src/lib/routes.js` fetches driving routes from OSRM, with a straight-line fallback.
 - `src/lib/atlasLinks.js` adds Theme Park Atlas links to a saved plan, built from the database slugs: `parkUrl` on each stop and `url` on each coaster (`ATLAS_BASE_URL`, default `https://themeparkatlas.app`).
 - `src/lib/dates.js` holds today's date, the past-date check and `resolveTripWindow`.
 - `src/lib/errors.js` maps errors to safe messages, status codes and codes.

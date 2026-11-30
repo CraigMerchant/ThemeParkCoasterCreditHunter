@@ -6,7 +6,7 @@ import {
 } from "../lib/anthropic.js";
 import { createTools } from "./tools/index.js";
 import { todayIso } from "../lib/dates.js";
-import { addAtlasLinks } from "../lib/atlasLinks.js";
+import { enrichItinerary } from "../lib/enrichItinerary.js";
 import {
   LIMITS,
   LIMIT_MESSAGES,
@@ -28,7 +28,7 @@ Work the problem with your tools rather than from memory:
 
 Dates: trips are always in the future. The user's message starts with today's date and, when they named a month, the exact trip window worked out for them. Pick the trip dates inside that window and never before today. With no window, a date without a year means its next occurrence after today.
 
-Day conditions: check_opening also gives each park-day's likely weather (climate averages) and predicted crowd level with estMinutesPerCoaster. For every stop, record the conditions and judge whether the user can ride all its new coasters: compare new coasters x estMinutesPerCoaster with the time at the park (opening hours, or about 9 hours if unknown, minus travel). Say "comfortable", "tight" or "unlikely", and when it's not comfortable, say what to ride first (headliners and low-capacity rides early). Remember rain and high wind can pause coasters. Prefer quieter, drier days when there's a choice, and add a warning for days that are tight, unlikely, very busy or likely wet.
+Day conditions: check_opening also gives each park-day's likely weather (climate averages) and predicted crowd level with estMinutesPerCoaster. That figure comes from the park's recorded queue times when it has them (queueSource "queue_history") and from a rough crowd-level guess otherwise; get_coasters also gives each coaster's typical and peak recorded wait where known, so put the longest-queue coasters first. For every stop, record the conditions and judge whether the user can ride all its new coasters: compare new coasters x estMinutesPerCoaster with the time at the park (opening hours, or about 9 hours if unknown, minus travel). Say "comfortable", "tight" or "unlikely", and when it's not comfortable, say what to ride first (headliners and low-capacity rides early). Remember rain and high wind can pause coasters. Prefer quieter, drier days when there's a choice, and add a warning for days that are tight, unlikely, very busy or likely wet.
 
 Planning rules: one or two parks a day depending on drive time and coaster count; avoid days a park is closed or likely_closed; flag low-confidence opening days and straight-line travel estimates as warnings; count only coasters returned as new. Use park and ride IDs exactly as the tools returned them.
 
@@ -58,7 +58,11 @@ function summarizeResult(name, raw) {
 // Wrap each tool so we can report when it runs and what it returned.
 function withProgress(tools, onEvent) {
   const adjusting = (name) =>
-    onEvent("tool_end", { name, ok: false, summary: "adjusting and trying again" });
+    onEvent("tool_end", {
+      name,
+      ok: false,
+      summary: "adjusting and trying again",
+    });
 
   return tools.map((tool) => ({
     ...tool,
@@ -116,7 +120,10 @@ export function dateContext(tripWindow, today = todayIso()) {
  *   after each Claude call, even if a limit stops the plan later
  * @param {AbortSignal} [options.signal] cancels the run (e.g. the client went away)
  */
-export async function planTrip(query, { userId, tripWindow, onEvent, onUsage, signal }) {
+export async function planTrip(
+  query,
+  { userId, tripWindow, onEvent, onUsage, signal },
+) {
   const streaming = typeof onEvent === "function";
   let itinerary = null;
   let tools = createTools({
@@ -256,8 +263,9 @@ export async function planTrip(query, { userId, tripWindow, onEvent, onUsage, si
   if (usage.estCostUsd != null)
     usage.estCostUsd = Math.round(usage.estCostUsd * 10000) / 10000;
 
-  // Atlas links come from database slugs, added after Claude is done.
-  if (itinerary) itinerary = await addAtlasLinks(itinerary);
+  // Links, coordinates, queue sources and routes come from the database and
+  // OSRM, added after Claude is done.
+  if (itinerary) itinerary = await enrichItinerary(itinerary);
 
   const answer = message.content
     .filter((block) => block.type === "text")
