@@ -42,7 +42,9 @@ export default function App() {
       ]);
     } else if (event === "tool_end") {
       setSteps((s) => {
-        const i = s.findLastIndex(
+        // Tools run in the order Claude called them, so close the oldest
+        // running step with this name.
+        const i = s.findIndex(
           (step) => step.name === data.name && step.status === "running",
         );
         if (i === -1) return s;

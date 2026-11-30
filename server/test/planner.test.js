@@ -138,6 +138,31 @@ describe("planTrip (streaming)", () => {
     assert.ok(!JSON.stringify(body.system).includes(todayIso()));
   });
 
+  it("closes the progress step when a tool call fails validation", async () => {
+    const broken = validPlan({ parkId: ids.parks.near });
+    delete broken.days[0].stops[0].rideAll; // fails ItinerarySchema before run()
+    fakeClaude.push(
+      streamReply([{ tool: "save_itinerary", input: broken }]),
+      streamReply([{ tool: "save_itinerary", input: validPlan({ parkId: ids.parks.near }) }]),
+      streamReply([{ text: "Saved." }]),
+    );
+    const { events, onEvent } = collectEvents();
+    const result = await planTrip("A trip", { userId: USER_ID, onEvent });
+
+    const calls = events.filter((e) => e.name === "tool_call").length;
+    const ends = events.filter((e) => e.name === "tool_end").map((e) => e.data);
+    assert.equal(calls, 2);
+    assert.deepEqual(
+      ends.map((e) => [e.name, e.ok, e.summary]),
+      [
+        ["save_itinerary", false, "adjusting and trying again"],
+        ["save_itinerary", true, "2 new credits planned"],
+      ],
+      "every tool call gets a tool_end, so no step is left hanging",
+    );
+    assert.equal(result.itinerary.title, "Test trip");
+  });
+
   it("reports tool errors back to Claude instead of crashing", async () => {
     fakeClaude.push(
       streamReply([

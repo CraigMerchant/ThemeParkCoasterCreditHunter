@@ -2,7 +2,7 @@
 
 A trip planner for roller coaster fans. Claude plans trips that get you the most new coaster credits, using tools that read your ride log and park data from Postgres.
 
-![Screen recording of the app](./screenrecord.gif)
+![Screen recording of the app](./screenrecord-small.gif)
 
 - `server/` is the Express API (Node.js, Claude SDK, Postgres).
 - `client/` is the React app (Vite), styled to match Theme Park Atlas.

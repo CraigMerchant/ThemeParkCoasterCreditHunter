@@ -57,8 +57,21 @@ function summarizeResult(name, raw) {
 
 // Wrap each tool so we can report when it runs and what it returned.
 function withProgress(tools, onEvent) {
+  const adjusting = (name) =>
+    onEvent("tool_end", { name, ok: false, summary: "adjusting and trying again" });
+
   return tools.map((tool) => ({
     ...tool,
+    // The runner validates the input before run(), so an invalid call never
+    // reaches run(). Report it here too, or the step would look stuck.
+    parse: (content) => {
+      try {
+        return tool.parse(content);
+      } catch (err) {
+        adjusting(tool.name);
+        throw err;
+      }
+    },
     run: async (input, context) => {
       onEvent("tool_start", { name: tool.name, input });
       try {
@@ -72,11 +85,7 @@ function withProgress(tools, onEvent) {
       } catch (err) {
         // Claude sees the full error and usually corrects itself on the next
         // step, so the user just sees that it's adjusting, not the raw error.
-        onEvent("tool_end", {
-          name: tool.name,
-          ok: false,
-          summary: "adjusting and trying again",
-        });
+        adjusting(tool.name);
         throw err;
       }
     },
