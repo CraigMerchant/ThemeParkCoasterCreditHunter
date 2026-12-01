@@ -132,7 +132,13 @@ npm run server   # API on http://localhost:4000, restarts on file changes
 npm run client   # app on http://localhost:5174
 ```
 
-In dev, Vite forwards `/api` to the API, so there's no CORS setup. To point the app at a different API, set `VITE_API_URL`. `npm run build` builds the client and `npm start` runs the API without watching.
+The app calls the API at `VITE_API_URL`, or `http://localhost:4000` when that isn't set. `npm run build` builds the client and `npm start` runs the API without watching.
+
+## Deploying
+
+- **Client:** set `VITE_API_URL` to the deployed API's address, with no trailing slash, for example `https://api.example.com`. Vite bakes it in at build time, so on Netlify add it under Site configuration → Environment variables and redeploy. See `client/.env.example`.
+- **API (CORS):** the API accepts browser requests from any `localhost` port (and `127.0.0.1`), `https://coastercredithunter.netlify.app` and `https://hunter.themeparkatlas.app`. To allow more, such as a Netlify deploy preview, add them comma-separated in `CORS_ORIGINS` in `server/.env`. Requests from other sites get no CORS headers, so the browser blocks them. Requests without an `Origin`, like `curl` or health checks, aren't affected.
+- Behind a reverse proxy, set Express `trust proxy` so the rate limit sees each visitor's real IP (see Guardrails).
 
 The app streams progress while it plans (each tool step, plus a summary of Claude's reasoning) and has a Cancel button. In the finished plan, park and coaster names link to their Theme Park Atlas pages, and a map (Leaflet with OpenStreetMap tiles) shows each day's parks as numbered pins in a colour per day, with the day's driving route. Dashed grey lines are the moves between days; a dashed coloured line means no road route was available. Each park says whether its queue times come from recorded waits or the crowd-level guess, and coasters with recorded waits show their typical wait.
 
@@ -160,6 +166,7 @@ What's covered:
 - `planner.test.js`: the planner loop, its request settings, tool errors and the spending limits.
 - `routes.test.js`: both endpoints, including streaming and every guardrail.
 - `rateLimit.test.js`: rate limiting.
+- `cors.test.js`: allowed and blocked origins, preflight and response headers.
 - `unit.test.js`: date handling, cost estimates and error mapping.
 - `evalGraders.test.js`: the eval's checks, run against fixtures.
 
@@ -287,6 +294,7 @@ All paths are inside `server/`.
 - `src/lib/routes.js` fetches driving routes from OSRM, with a straight-line fallback.
 - `src/lib/atlasLinks.js` adds Theme Park Atlas links to a saved plan, built from the database slugs: `parkUrl` on each stop and `url` on each coaster (`ATLAS_BASE_URL`, default `https://themeparkatlas.app`).
 - `src/lib/dates.js` holds today's date, the past-date check and `resolveTripWindow`.
+- `src/lib/cors.js` holds the CORS rules (allowed origins).
 - `src/lib/errors.js` maps errors to safe messages, status codes and codes.
 - `src/lib/db.js` is the Postgres pool (`pg`).
 - `src/lib/anthropic.js` creates the Claude client and reads the Claude settings.

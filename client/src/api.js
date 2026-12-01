@@ -1,5 +1,8 @@
-// Calls the Express API. In dev, Vite proxies /api to http://127.0.0.1:4000.
-const API_BASE = import.meta.env.VITE_API_URL ?? "";
+import { apiBase } from "./apiBase.js";
+
+// Where the API lives. Set VITE_API_URL when building for a deployed API (see
+// client/.env.example); without it the app talks to the API on localhost.
+const API_BASE = apiBase(import.meta.env.VITE_API_URL);
 
 export async function planTrip(query) {
   const res = await fetch(`${API_BASE}/api/trips/plan`, {

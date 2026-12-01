@@ -1,9 +1,13 @@
 import express from "express";
 import { errorCode, errorStatus, publicErrorMessage } from "./lib/errors.js";
 import tripsRouter from "./routes/trips.js";
+import { corsMiddleware } from "./lib/cors.js";
 
 const app = express();
 
+// Before everything else, so preflight (OPTIONS) requests and error responses
+// carry the CORS headers too.
+app.use(corsMiddleware());
 app.use(express.json());
 
 app.get("/health", (req, res) => {

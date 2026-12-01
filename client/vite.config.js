@@ -1,14 +1,11 @@
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 
-// In dev, /api and /health are forwarded to the Express API on port 4000.
+// The app calls the API directly (VITE_API_URL, default http://localhost:4000),
+// and the API allows it with CORS, so no dev proxy is needed.
 export default defineConfig({
   plugins: [react()],
   server: {
     port: 5174,
-    proxy: {
-      "/api": "http://127.0.0.1:4000",
-      "/health": "http://127.0.0.1:4000",
-    },
   },
 });
