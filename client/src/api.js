@@ -4,6 +4,17 @@ import { apiBase } from "./apiBase.js";
 // client/.env.example); without it the app talks to the API on localhost.
 const API_BASE = apiBase(import.meta.env.VITE_API_URL);
 
+// The models the API lets a request pick, and its default:
+// { default, models: [{ id, provider }] }. Resolves null if it can't be read.
+export async function fetchModels() {
+  try {
+    const res = await fetch(`${API_BASE}/api/models`);
+    return res.ok ? await res.json() : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function planTrip(query) {
   const res = await fetch(`${API_BASE}/api/trips/plan`, {
     method: "POST",
@@ -19,14 +30,14 @@ export async function planTrip(query) {
 
 // Streams a plan from /api/trips/plan/stream (server-sent events over POST).
 // onEvent(name, data) is called for each event; resolves with the final result.
-export async function planTripStream(query, { onEvent, signal } = {}) {
+export async function planTripStream(query, { onEvent, signal, model } = {}) {
   const res = await fetch(`${API_BASE}/api/trips/plan/stream`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
       Accept: "text/event-stream",
     },
-    body: JSON.stringify({ query }),
+    body: JSON.stringify({ query, ...(model && { model }) }),
     signal,
   });
   if (!res.ok) {

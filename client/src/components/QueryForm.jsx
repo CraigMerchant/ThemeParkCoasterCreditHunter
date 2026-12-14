@@ -7,8 +7,17 @@ const EXAMPLES = [
   "A long weekend from Brussels in June, big thrill coasters only.",
 ];
 
-export default function QueryForm({ onSubmit, disabled }) {
-  const [query, setQuery] = useState(EXAMPLES[0]);
+const PROVIDER_LABELS = { anthropic: "Claude", openrouter: "OpenRouter" };
+
+export default function QueryForm({
+  onSubmit,
+  disabled,
+  initialQuery,
+  models,
+  model,
+  onModelChange,
+}) {
+  const [query, setQuery] = useState(initialQuery ?? EXAMPLES[0]);
 
   function handleSubmit(e) {
     e.preventDefault();
@@ -52,9 +61,27 @@ export default function QueryForm({ onSubmit, disabled }) {
             </button>
           ))}
         </div>
-        <button type="submit" disabled={disabled || !query.trim()}>
-          {disabled ? "Planning…" : "Plan my trip"}
-        </button>
+        <div className="submit-row">
+          {models?.length > 1 && (
+            <label className="model-picker">
+              <span>Model</span>
+              <select
+                value={model}
+                onChange={(e) => onModelChange(e.target.value)}
+                disabled={disabled}
+              >
+                {models.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.id} ({PROVIDER_LABELS[m.provider] ?? m.provider})
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          <button type="submit" disabled={disabled || !query.trim()}>
+            {disabled ? "Planning…" : "Plan my trip"}
+          </button>
+        </div>
       </div>
     </form>
   );

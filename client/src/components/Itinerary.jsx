@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { exampleCredit } from "../examples.js";
 import Markdown from "./Markdown.jsx";
 import TripMap, { dayColor } from "./TripMap.jsx";
 
@@ -118,6 +120,32 @@ function Stop({ stop }) {
   );
 }
 
+// Shown on a saved example plan instead of a live one.
+function ExampleBanner({ result }) {
+  const [copied, setCopied] = useState(false);
+  async function copyLink() {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Clipboard blocked: the link is still in the address bar.
+    }
+  }
+  return (
+    <div className="example-banner">
+      <p>
+        <strong>Example plan.</strong>{" "}
+        {exampleCredit(result.model, result.example)}. Opening days, crowds and
+        ride logs are as of then; plan your own trip above for live results.
+      </p>
+      <button type="button" className="link" onClick={copyLink}>
+        {copied ? "Link copied" : "Copy link"}
+      </button>
+    </div>
+  );
+}
+
 export default function Itinerary({ result }) {
   const { itinerary, answer, usage, refusal } = result;
 
@@ -143,6 +171,7 @@ export default function Itinerary({ result }) {
 
   return (
     <section className="result">
+      {result.example && <ExampleBanner result={result} />}
       <div className="summary">
         <h2>{itinerary.title}</h2>
         <p className="total">

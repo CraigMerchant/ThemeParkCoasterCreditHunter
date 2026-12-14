@@ -1,14 +1,24 @@
 import { useEffect, useRef, useState } from "react";
-import { planTripStream } from "./api.js";
+import { fetchModels, planTripStream } from "./api.js";
 import QueryForm from "./components/QueryForm.jsx";
 import Progress from "./components/Progress.jsx";
 import Itinerary from "./components/Itinerary.jsx";
 import logo from "./assets/icon_coaster.svg";
 
 import { THINKING_BUFFER, thinkingSnippet } from "./thinkingSnippet.js";
+import { EXAMPLES, exampleFromUrl, urlWithExample } from "./examples.js";
+
+const setUrlExample = (id) =>
+  window.history.replaceState(
+    null,
+    "",
+    urlWithExample(window.location.href, id),
+  );
 
 export default function App() {
-  const [result, setResult] = useState(null);
+  // A shared example link (?example=<id>) opens straight on that plan.
+  const [initialExample] = useState(() => exampleFromUrl(window.location.href));
+  const [result, setResult] = useState(initialExample?.result ?? null);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
   const [elapsed, setElapsed] = useState(0);
@@ -16,6 +26,17 @@ export default function App() {
   const [thinking, setThinking] = useState("");
   const [text, setText] = useState("");
   const abortRef = useRef(null);
+  // Models the API offers; the picker only shows when there's a choice.
+  const [models, setModels] = useState(null);
+  const [model, setModel] = useState("");
+
+  useEffect(() => {
+    fetchModels().then((list) => {
+      if (!list) return;
+      setModels(list.models);
+      setModel(list.default);
+    });
+  }, []);
 
   useEffect(() => {
     if (!loading) return;
@@ -59,7 +80,16 @@ export default function App() {
     }
   }
 
+  function showExample(example) {
+    abortRef.current?.abort();
+    setError(null);
+    setResult(example.result);
+    setUrlExample(example.id);
+  }
+
   async function handleSubmit(query) {
+    setUrlExample(null);
+
     // Hold on to the abort so we can cancel
     const controller = new AbortController();
     abortRef.current = controller;
@@ -75,6 +105,7 @@ export default function App() {
     try {
       setResult(
         await planTripStream(query, {
+          model: model || undefined,
           onEvent: handleEvent,
           signal: controller.signal,
         }),
@@ -112,7 +143,30 @@ export default function App() {
           </p>
         </section>
 
-        <QueryForm onSubmit={handleSubmit} disabled={loading} />
+        <QueryForm
+          onSubmit={handleSubmit}
+          disabled={loading}
+          initialQuery={initialExample?.query}
+          models={models}
+          model={model}
+          onModelChange={setModel}
+        />
+
+        <nav className="example-plans" aria-label="Example plans">
+          <span>No time to wait? See an example plan:</span>
+          {EXAMPLES.map((example) => (
+            <a
+              key={example.id}
+              href={`?example=${example.id}`}
+              onClick={(e) => {
+                e.preventDefault();
+                showExample(example);
+              }}
+            >
+              {example.label}
+            </a>
+          ))}
+        </nav>
 
         {loading && (
           <Progress

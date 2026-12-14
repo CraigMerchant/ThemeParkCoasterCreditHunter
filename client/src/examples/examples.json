@@ -1,0 +1,1308 @@
+[
+  {
+    "id": "amsterdam-may",
+    "label": "4 days from Amsterdam",
+    "query": "I've got 4 days in May, flying into Amsterdam. Get me as many new credits as possible, and I'd rather skip kiddie coasters.",
+    "result": {
+      "answer": null,
+      "itinerary": {
+        "title": "24 new coasters across the Netherlands and Belgium, May 10-13 2027",
+        "summary": "Four days flying into Amsterdam, one park a day, working south through the Netherlands and into Belgium. Walibi Holland, Efteling, Bobbejaanland and Walibi Belgium give 24 new non-kiddie coasters in total. Dates are 10-13 May, which the calendar predicts as quiet (crowd level 4) with roughly a one-in-three chance of rain each day. Every day looks comfortable on time, but all four openings are low-confidence predictions until the 2027 schedules are published.",
+        "startLocation": "Amsterdam Schiphol Airport",
+        "totalNewCredits": 24,
+        "days": [
+          {
+            "dayNumber": 1,
+            "date": "2027-05-10",
+            "stops": [
+              {
+                "parkId": 138,
+                "parkName": "Walibi Holland",
+                "openingStatus": "likely_open",
+                "openingConfidence": "low",
+                "hours": null,
+                "driveMinutesFromPrevious": 73,
+                "conditions": {
+                  "crowdLevel": 4,
+                  "crowdLabel": "quiet",
+                  "highC": 17.3,
+                  "lowC": 7.7,
+                  "rainChancePct": 31,
+                  "summary": "Mild, 17°C, 31% chance of rain, quiet day, moderate wind around 20 km/h"
+                },
+                "rideAll": {
+                  "verdict": "comfortable",
+                  "estMinutesNeeded": 125,
+                  "note": "5 coasters at about 25 min each. Start with Goliath and Lost Gravity (the longest-queue headliners) while the park is quiet."
+                },
+                "newCoasters": [
+                  {
+                    "rideId": 674,
+                    "name": "Goliath",
+                    "url": "https://themeparkatlas.app/parks/walibi_holland/rides/goliath_674",
+                    "typicalWaitMin": null
+                  },
+                  {
+                    "rideId": 676,
+                    "name": "Lost Gravity",
+                    "url": "https://themeparkatlas.app/parks/walibi_holland/rides/lost_gravity",
+                    "typicalWaitMin": null
+                  },
+                  {
+                    "rideId": 677,
+                    "name": "Xpress: Platform 13",
+                    "url": "https://themeparkatlas.app/parks/walibi_holland/rides/xpress_platform_13",
+                    "typicalWaitMin": null
+                  },
+                  {
+                    "rideId": 3633,
+                    "name": "YOY THRILL",
+                    "url": "https://themeparkatlas.app/parks/walibi_holland/rides/yoy_thrill",
+                    "typicalWaitMin": null
+                  },
+                  {
+                    "rideId": 3632,
+                    "name": "YOY CHILL",
+                    "url": "https://themeparkatlas.app/parks/walibi_holland/rides/yoy_chill",
+                    "typicalWaitMin": null
+                  }
+                ],
+                "parkUrl": "https://themeparkatlas.app/parks/walibi_holland",
+                "latitude": 52.4400089,
+                "longitude": 5.7658911,
+                "queueSource": "crowd_estimate"
+              }
+            ],
+            "notes": "Drive about 73 min from Schiphol to Biddinghuizen. Arrive on the morning of the 10th if possible so there is time for all five coasters.",
+            "route": null
+          },
+          {
+            "dayNumber": 2,
+            "date": "2027-05-11",
+            "stops": [
+              {
+                "parkId": 71,
+                "parkName": "Efteling",
+                "openingStatus": "likely_open",
+                "openingConfidence": "low",
+                "hours": null,
+                "driveMinutesFromPrevious": 113,
+                "conditions": {
+                  "crowdLevel": 4,
+                  "crowdLabel": "quiet",
+                  "highC": 18,
+                  "lowC": 8.2,
+                  "rainChancePct": 31,
+                  "summary": "Mild, 18°C, 31% chance of rain, quiet day, typical queues about 17 min"
+                },
+                "rideAll": {
+                  "verdict": "comfortable",
+                  "estMinutesNeeded": 100,
+                  "note": "4 coasters at about 25 min each. Joris en de Draak and De Vliegende Hollander have the longest typical waits (27 min), so ride them first."
+                },
+                "newCoasters": [
+                  {
+                    "rideId": 190,
+                    "name": "De Vliegende Hollander",
+                    "url": "https://themeparkatlas.app/parks/efteling/rides/de_vliegende_hollander",
+                    "typicalWaitMin": 27
+                  },
+                  {
+                    "rideId": 188,
+                    "name": "Joris en de Draak",
+                    "url": "https://themeparkatlas.app/parks/efteling/rides/joris_en_de_draak",
+                    "typicalWaitMin": 27
+                  },
+                  {
+                    "rideId": 1278,
+                    "name": "Max & Moritz",
+                    "url": "https://themeparkatlas.app/parks/efteling/rides/max_and_moritz",
+                    "typicalWaitMin": 10
+                  },
+                  {
+                    "rideId": 1277,
+                    "name": "Vogel Rok",
+                    "url": "https://themeparkatlas.app/parks/efteling/rides/vogel_rok",
+                    "typicalWaitMin": 11
+                  }
+                ],
+                "parkUrl": "https://themeparkatlas.app/parks/efteling",
+                "latitude": 51.6499517,
+                "longitude": 5.0477259,
+                "queueSource": "queue_history"
+              }
+            ],
+            "notes": "Drive about 113 min from Walibi Holland to Kaatsheuvel. Efteling is a large park, so there is room for a relaxed day.",
+            "route": null
+          },
+          {
+            "dayNumber": 3,
+            "date": "2027-05-12",
+            "stops": [
+              {
+                "parkId": 266,
+                "parkName": "Bobbejaanland",
+                "openingStatus": "likely_open",
+                "openingConfidence": "low",
+                "hours": null,
+                "driveMinutesFromPrevious": 66,
+                "conditions": {
+                  "crowdLevel": 4,
+                  "crowdLabel": "quiet",
+                  "highC": 18.8,
+                  "lowC": 8.3,
+                  "rainChancePct": 33,
+                  "summary": "Warm, 19°C, 33% chance of rain, quiet day"
+                },
+                "rideAll": {
+                  "verdict": "comfortable",
+                  "estMinutesNeeded": 175,
+                  "note": "7 coasters at about 25 min each. Start with Fury (the 130 cm headliner) and Typhoon while the queues are short."
+                },
+                "newCoasters": [
+                  {
+                    "rideId": 5306,
+                    "name": "Fury",
+                    "url": "https://themeparkatlas.app/parks/bobbejaanland/rides/fury",
+                    "typicalWaitMin": null
+                  },
+                  {
+                    "rideId": 5307,
+                    "name": "Typhoon",
+                    "url": "https://themeparkatlas.app/parks/bobbejaanland/rides/typhoon",
+                    "typicalWaitMin": null
+                  },
+                  {
+                    "rideId": 5311,
+                    "name": "Revolution",
+                    "url": "https://themeparkatlas.app/parks/bobbejaanland/rides/bobbejaanland_revolution",
+                    "typicalWaitMin": null
+                  },
+                  {
+                    "rideId": 5312,
+                    "name": "Naga Bay",
+                    "url": "https://themeparkatlas.app/parks/bobbejaanland/rides/naga_bay",
+                    "typicalWaitMin": null
+                  },
+                  {
+                    "rideId": 5316,
+                    "name": "Speedy Bob",
+                    "url": "https://themeparkatlas.app/parks/bobbejaanland/rides/speedy_bob",
+                    "typicalWaitMin": null
+                  },
+                  {
+                    "rideId": 5317,
+                    "name": "Dreamcatcher",
+                    "url": "https://themeparkatlas.app/parks/bobbejaanland/rides/dreamcatcher",
+                    "typicalWaitMin": null
+                  },
+                  {
+                    "rideId": 5325,
+                    "name": "Bob Express",
+                    "url": "https://themeparkatlas.app/parks/bobbejaanland/rides/bob_express",
+                    "typicalWaitMin": null
+                  }
+                ],
+                "parkUrl": "https://themeparkatlas.app/parks/bobbejaanland",
+                "latitude": 51.2011111,
+                "longitude": 4.905,
+                "queueSource": "crowd_estimate"
+              }
+            ],
+            "notes": "Drive about 66 min from Efteling. Bobbejaanland has three family coasters on the list, which still count as new credits.",
+            "route": null
+          },
+          {
+            "dayNumber": 4,
+            "date": "2027-05-13",
+            "stops": [
+              {
+                "parkId": 137,
+                "parkName": "Walibi Belgium",
+                "openingStatus": "likely_open",
+                "openingConfidence": "low",
+                "hours": null,
+                "driveMinutesFromPrevious": 81,
+                "conditions": {
+                  "crowdLevel": 4,
+                  "crowdLabel": "quiet",
+                  "highC": 18.1,
+                  "lowC": 8.1,
+                  "rainChancePct": 36,
+                  "summary": "Mild, 18°C, 36% chance of rain, quiet day"
+                },
+                "rideAll": {
+                  "verdict": "comfortable",
+                  "estMinutesNeeded": 200,
+                  "note": "8 coasters at about 25 min each. Ride the VeryHigh-thrill coasters first (Kondaa, Vampire, Turbine, Cobra) and keep the family coasters for the end of the day."
+                },
+                "newCoasters": [
+                  {
+                    "rideId": 669,
+                    "name": "Kondaa",
+                    "url": "https://themeparkatlas.app/parks/walibi_belgium/rides/kondaa",
+                    "typicalWaitMin": null
+                  },
+                  {
+                    "rideId": 672,
+                    "name": "Vampire",
+                    "url": "https://themeparkatlas.app/parks/walibi_belgium/rides/vampire_672",
+                    "typicalWaitMin": null
+                  },
+                  {
+                    "rideId": 673,
+                    "name": "Turbine",
+                    "url": "https://themeparkatlas.app/parks/walibi_belgium/rides/turbine",
+                    "typicalWaitMin": null
+                  },
+                  {
+                    "rideId": 3614,
+                    "name": "Cobra",
+                    "url": "https://themeparkatlas.app/parks/walibi_belgium/rides/walibi_belgium_cobra",
+                    "typicalWaitMin": null
+                  },
+                  {
+                    "rideId": 3624,
+                    "name": "Loup-Garou",
+                    "url": "https://themeparkatlas.app/parks/walibi_belgium/rides/loup_garou",
+                    "typicalWaitMin": null
+                  },
+                  {
+                    "rideId": 3604,
+                    "name": "Calamity Mine",
+                    "url": "https://themeparkatlas.app/parks/walibi_belgium/rides/calamity_mine",
+                    "typicalWaitMin": null
+                  },
+                  {
+                    "rideId": 3608,
+                    "name": "Mecalodon",
+                    "url": "https://themeparkatlas.app/parks/walibi_belgium/rides/mecalodon",
+                    "typicalWaitMin": null
+                  },
+                  {
+                    "rideId": 671,
+                    "name": "Tiki-Waka",
+                    "url": "https://themeparkatlas.app/parks/walibi_belgium/rides/tiki-waka",
+                    "typicalWaitMin": null
+                  }
+                ],
+                "parkUrl": "https://themeparkatlas.app/parks/walibi_belgium",
+                "latitude": 50.6988062,
+                "longitude": 4.5899191,
+                "queueSource": "crowd_estimate"
+              }
+            ],
+            "notes": "Drive about 81 min from Bobbejaanland. Last day, so keep a buffer for the drive back to Schiphol (about 3 hours).",
+            "route": null
+          }
+        ],
+        "warnings": [
+          "All four parks show 'likely_open' with low confidence. 2027 schedules are not published, so check opening hours before you travel.",
+          "Drive times are road estimates from OSRM. Efteling-to-Schiphol and the drive back from Walibi Belgium are not included in the plan.",
+          "Rain chances are 31-36% on each day, so expect some wet spells. High wind is not a concern (around 20 km/h).",
+          "Crowd levels are predictions. Queue estimates are based on crowd level, not recorded waits, except for Efteling.",
+          "Toverland (3 new), Plopsaland Belgium (3 new), Duinrell (3 new) and Phantasialand (8 new, but about 3 hours from Walibi Belgium) were left out because they fall outside the four-day route."
+        ]
+      },
+      "stopReason": "end_turn",
+      "refusal": null,
+      "model": "claude-haiku-5-5",
+      "example": {
+        "plannedAt": "2026-11-30T15:48:02.269Z",
+        "seconds": 52,
+        "apiCalls": 6,
+        "costUsd": 0.011444155000000001
+      }
+    }
+  },
+  {
+    "id": "orlando-thrills",
+    "label": "Orlando thrill weekend",
+    "query": "A long weekend in Orlando in March. Big thrill coasters only, I don't care about the rest.",
+    "result": {
+      "answer": null,
+      "itinerary": {
+        "title": "Orlando long weekend: 14 new thrill coasters, 5–7 March 2027",
+        "summary": "A three-day plan from Orlando city centre covering the big-thrill new coasters at SeaWorld, Universal Epic Universe, Islands of Adventure, Universal Studios Florida, Magic Kingdom and Hollywood Studios. Friday is the quietest day, so it carries the heaviest load (SeaWorld's six plus Stardust Racers). Every day fits comfortably within opening hours on the crowd estimates.",
+        "startLocation": "Orlando city centre (assumed; no start point given)",
+        "totalNewCredits": 14,
+        "days": [
+          {
+            "dayNumber": 1,
+            "date": "2027-03-05",
+            "stops": [
+              {
+                "parkId": 112,
+                "parkName": "SeaWorld Orlando",
+                "openingStatus": "likely_open",
+                "openingConfidence": "low",
+                "hours": null,
+                "driveMinutesFromPrevious": 26,
+                "conditions": {
+                  "crowdLevel": 4,
+                  "crowdLabel": "quiet",
+                  "highC": 25.8,
+                  "lowC": 14.2,
+                  "rainChancePct": 24,
+                  "summary": "Warm and mostly sunny, about 26°C high, 24% rain chance, quiet Friday."
+                },
+                "rideAll": {
+                  "verdict": "comfortable",
+                  "estMinutesNeeded": 120,
+                  "note": "Six new coasters at about 20 min each. Start with Ice Breaker, which has the longest typical queue at SeaWorld (21 min typical, 58 peak), then Pipeline and Manta, and finish with Kraken and Mako while queues are short."
+                },
+                "newCoasters": [
+                  {
+                    "rideId": 488,
+                    "name": "Ice Breaker",
+                    "url": "https://themeparkatlas.app/parks/seaworld_orlando/rides/ice_breaker",
+                    "typicalWaitMin": 21
+                  },
+                  {
+                    "rideId": 487,
+                    "name": "Pipeline: The Surf Coaster",
+                    "url": "https://themeparkatlas.app/parks/seaworld_orlando/rides/pipeline_the_surf_coaster",
+                    "typicalWaitMin": 23
+                  },
+                  {
+                    "rideId": 485,
+                    "name": "Manta",
+                    "url": "https://themeparkatlas.app/parks/seaworld_orlando/rides/manta",
+                    "typicalWaitMin": 17
+                  },
+                  {
+                    "rideId": 486,
+                    "name": "Kraken",
+                    "url": "https://themeparkatlas.app/parks/seaworld_orlando/rides/kraken",
+                    "typicalWaitMin": 9
+                  },
+                  {
+                    "rideId": 484,
+                    "name": "Mako",
+                    "url": "https://themeparkatlas.app/parks/seaworld_orlando/rides/mako",
+                    "typicalWaitMin": 10
+                  },
+                  {
+                    "rideId": 489,
+                    "name": "Journey to Atlantis",
+                    "url": "https://themeparkatlas.app/parks/seaworld_orlando/rides/journey_to_atlantis",
+                    "typicalWaitMin": 9
+                  }
+                ],
+                "parkUrl": "https://themeparkatlas.app/parks/seaworld_orlando",
+                "latitude": 28.4110099,
+                "longitude": -81.4618763,
+                "queueSource": "queue_history"
+              },
+              {
+                "parkId": 142,
+                "parkName": "Universal Epic Universe",
+                "openingStatus": "likely_open",
+                "openingConfidence": "low",
+                "hours": null,
+                "driveMinutesFromPrevious": 10,
+                "conditions": {
+                  "crowdLevel": 4,
+                  "crowdLabel": "quiet",
+                  "highC": 25.8,
+                  "lowC": 14.2,
+                  "rainChancePct": 24,
+                  "summary": "Same mild, quiet Friday; about 24% rain chance.},"
+                },
+                "rideAll": {
+                  "verdict": "comfortable",
+                  "estMinutesNeeded": 50,
+                  "note": "Single high-thrill coaster. Stardust Racers typically waits about 29 min (55 peak), so arrive early. Total day about 3 hours of riding, leaving time for the rest of the park if wanted."
+                },
+                "newCoasters": [
+                  {
+                    "rideId": 706,
+                    "name": "Stardust Racers",
+                    "url": "https://themeparkatlas.app/parks/universal_epic_universe/rides/stardust_racers",
+                    "typicalWaitMin": 29
+                  }
+                ],
+                "parkUrl": "https://themeparkatlas.app/parks/universal_epic_universe",
+                "latitude": 28.4422,
+                "longitude": -81.449,
+                "queueSource": "queue_history"
+              }
+            ],
+            "notes": "Start early at SeaWorld. The Friday crowd is lightest of the three days, so it's the best day for the longest-queue rides.",
+            "route": {
+              "source": "osrm",
+              "coordinates": [
+                [28.411998, -81.463606],
+                [28.411341, -81.464261],
+                [28.411708, -81.464102],
+                [28.412935, -81.466226],
+                [28.413995, -81.46522],
+                [28.41483, -81.463755],
+                [28.415763, -81.459122],
+                [28.417585, -81.459684],
+                [28.422585, -81.459827],
+                [28.423824, -81.46029],
+                [28.424003, -81.459645],
+                [28.423737, -81.455013],
+                [28.427248, -81.454628],
+                [28.433089, -81.451054],
+                [28.435084, -81.450641],
+                [28.437203, -81.450726],
+                [28.438564, -81.451264],
+                [28.440594, -81.452885],
+                [28.442296, -81.453367],
+                [28.442113, -81.450846],
+                [28.442446, -81.450197],
+                [28.443308, -81.449582],
+                [28.442663, -81.448794],
+                [28.442474, -81.449105]
+              ]
+            }
+          },
+          {
+            "dayNumber": 2,
+            "date": "2027-03-06",
+            "stops": [
+              {
+                "parkId": 84,
+                "parkName": "Universal Islands of Adventure",
+                "openingStatus": "likely_open",
+                "openingConfidence": "low",
+                "hours": null,
+                "driveMinutesFromPrevious": 17,
+                "conditions": {
+                  "crowdLevel": 6,
+                  "crowdLabel": "moderate",
+                  "highC": 25.4,
+                  "lowC": 14.3,
+                  "rainChancePct": 21,
+                  "summary": "Warm, about 25°C high, 21% rain chance, moderate Saturday crowds."
+                },
+                "rideAll": {
+                  "verdict": "comfortable",
+                  "estMinutesNeeded": 210,
+                  "note": "Three new coasters at about 70 min each including queue. Hagrid's Motorbike Adventure has the longest queue (102 min typical, 128 peak), so go first thing, then VelociCoaster, then Hulk."
+                },
+                "newCoasters": [
+                  {
+                    "rideId": 289,
+                    "name": "Hagrid's Magical Creatures Motorbike Adventure",
+                    "url": "https://themeparkatlas.app/parks/universal_islands_of_adventure/rides/hagrids_magical_creatures_motorbike_adventure",
+                    "typicalWaitMin": 102
+                  },
+                  {
+                    "rideId": 288,
+                    "name": "Jurassic World VelociCoaster",
+                    "url": "https://themeparkatlas.app/parks/universal_islands_of_adventure/rides/jurassic_world_velocicoaster",
+                    "typicalWaitMin": 67
+                  },
+                  {
+                    "rideId": 290,
+                    "name": "The Incredible Hulk Coaster",
+                    "url": "https://themeparkatlas.app/parks/universal_islands_of_adventure/rides/the_incredible_hulk_coaster",
+                    "typicalWaitMin": 29
+                  }
+                ],
+                "parkUrl": "https://themeparkatlas.app/parks/universal_islands_of_adventure",
+                "latitude": 28.471879,
+                "longitude": -81.4712106,
+                "queueSource": "queue_history"
+              },
+              {
+                "parkId": 133,
+                "parkName": "Universal Studios Florida",
+                "openingStatus": "likely_open",
+                "openingConfidence": "low",
+                "hours": null,
+                "driveMinutesFromPrevious": 2,
+                "conditions": {
+                  "crowdLevel": 6,
+                  "crowdLabel": "moderate",
+                  "highC": 25.4,
+                  "lowC": 14.3,
+                  "rainChancePct": 21,
+                  "summary": "Same warm Saturday, moderate crowds, 21% rain chance."
+                },
+                "rideAll": {
+                  "verdict": "comfortable",
+                  "estMinutesNeeded": 55,
+                  "note": "One new high-thrill coaster, Revenge of the Mummy (about 38 min typical wait). Walkable from Islands of Adventure in 2 minutes, so it fits the same day."
+                },
+                "newCoasters": [
+                  {
+                    "rideId": 647,
+                    "name": "Revenge of the Mummy",
+                    "url": "https://themeparkatlas.app/parks/universal_studios_florida/rides/revenge_of_the_mummy",
+                    "typicalWaitMin": 38
+                  }
+                ],
+                "parkUrl": "https://themeparkatlas.app/parks/universal_studios_florida",
+                "latitude": 28.4772482,
+                "longitude": -81.4697068,
+                "queueSource": "queue_history"
+              }
+            ],
+            "notes": "Universal's two parks sit next to each other. Do Islands of Adventure first while queues are shorter in the morning, then cross to Universal Studios Florida. Total riding is about 4.5 hours, so it's a full day.",
+            "route": {
+              "source": "osrm",
+              "coordinates": [
+                [28.473432, -81.470046],
+                [28.474046, -81.470015],
+                [28.47406, -81.471132],
+                [28.474268, -81.471765],
+                [28.474907, -81.471478],
+                [28.475369, -81.471164],
+                [28.476539, -81.470645],
+                [28.47725, -81.47061]
+              ]
+            }
+          },
+          {
+            "dayNumber": 3,
+            "date": "2027-03-07",
+            "stops": [
+              {
+                "parkId": 101,
+                "parkName": "Magic Kingdom Park",
+                "openingStatus": "likely_open",
+                "openingConfidence": "low",
+                "hours": null,
+                "driveMinutesFromPrevious": 30,
+                "conditions": {
+                  "crowdLevel": 6,
+                  "crowdLabel": "moderate",
+                  "highC": 25.8,
+                  "lowC": 14.2,
+                  "rainChancePct": 24,
+                  "summary": "Mild, about 26°C high, 24% rain chance, moderate Sunday crowds."
+                },
+                "rideAll": {
+                  "verdict": "comfortable",
+                  "estMinutesNeeded": 100,
+                  "note": "Two new coasters at about 50 min each. TRON Lightcycle / Run has the longest queue (68 min typical, 99 peak), so ride it first, then Space Mountain."
+                },
+                "newCoasters": [
+                  {
+                    "rideId": 397,
+                    "name": "TRON Lightcycle / Run",
+                    "url": "https://themeparkatlas.app/parks/magic_kingdom_park/rides/tron_lightcycle_run",
+                    "typicalWaitMin": 68
+                  },
+                  {
+                    "rideId": 400,
+                    "name": "Space Mountain",
+                    "url": "https://themeparkatlas.app/parks/magic_kingdom_park/rides/space_mountain_400",
+                    "typicalWaitMin": 38
+                  }
+                ],
+                "parkUrl": "https://themeparkatlas.app/parks/magic_kingdom_park",
+                "latitude": 28.4190753,
+                "longitude": -81.5817158,
+                "queueSource": "queue_history"
+              },
+              {
+                "parkId": 68,
+                "parkName": "Disney's Hollywood Studios",
+                "openingStatus": "likely_open",
+                "openingConfidence": "low",
+                "hours": null,
+                "driveMinutesFromPrevious": 22,
+                "conditions": {
+                  "crowdLevel": 6,
+                  "crowdLabel": "moderate",
+                  "highC": 25.7,
+                  "lowC": 14.2,
+                  "rainChancePct": 24,
+                  "summary": "Mild and similar conditions, moderate crowds, 24% rain chance."
+                },
+                "rideAll": {
+                  "verdict": "comfortable",
+                  "estMinutesNeeded": 75,
+                  "note": "One new high-thrill coaster, Rock 'n' Roller Coaster (54 min typical, 94 peak). Take the Magic Kingdom to Hollywood Studios drive in the afternoon after the morning ride-through at Magic Kingdom."
+                },
+                "newCoasters": [
+                  {
+                    "rideId": 169,
+                    "name": "Rock 'n' Roller Coaster Starring The Muppets",
+                    "url": "https://themeparkatlas.app/parks/disneys_hollywood_studios/rides/rock_n_roller_coaster_starring_the_muppets",
+                    "typicalWaitMin": 54
+                  }
+                ],
+                "parkUrl": "https://themeparkatlas.app/parks/disneys_hollywood_studios",
+                "latitude": 28.3572521,
+                "longitude": -81.5606175,
+                "queueSource": "queue_history"
+              }
+            ],
+            "notes": "Sunday is a two-Disney-park day with 3 new coasters, so it's the lightest load. If there's time, EPCOT's Guardians of the Galaxy: Cosmic Rewind and Animal Kingdom's Expedition Everest are each one more new high-thrill credit, but they are not in this plan.",
+            "route": {
+              "source": "osrm",
+              "coordinates": [
+                [28.4213, -81.582514],
+                [28.421749, -81.57926],
+                [28.423809, -81.578907],
+                [28.420718, -81.575845],
+                [28.415672, -81.576942],
+                [28.411266, -81.575514],
+                [28.407686, -81.576638],
+                [28.405791, -81.576563],
+                [28.396635, -81.572838],
+                [28.392577, -81.572214],
+                [28.387404, -81.569273],
+                [28.371494, -81.563929],
+                [28.362172, -81.564142],
+                [28.361225, -81.565368],
+                [28.361903, -81.566602],
+                [28.362829, -81.566292],
+                [28.363265, -81.565308],
+                [28.362393, -81.559481],
+                [28.361845, -81.5597],
+                [28.361814, -81.560771],
+                [28.360476, -81.560853],
+                [28.360118, -81.562444],
+                [28.358503, -81.562434],
+                [28.358738, -81.560638]
+              ]
+            }
+          }
+        ],
+        "warnings": [
+          "All park-days are low-confidence calendar predictions (likely_open), not confirmed schedules. Check each park's hours and status before travel.",
+          "Opening hours are unknown, so the time checks assume about 9 hours per park day.",
+          "Weather is climate-average only, roughly 20–25% rain chance per day with no heavy-rain or wind flags. Rain or wind can pause coasters.",
+          "Saturday and Sunday are moderate crowds (about 6/10), so queues will run well above the Friday estimates. Expect Hagrid, TRON and Rock 'n' Roller to be the longest waits.",
+          "Drive times are road estimates from the routing service. Start location was assumed to be Orlando city centre; adjust if staying elsewhere.",
+          "Disney tickets for Magic Kingdom and Hollywood Studios are separate purchases and may need booking in advance."
+        ]
+      },
+      "stopReason": "end_turn",
+      "refusal": null,
+      "model": "claude-haiku-5-5",
+      "example": {
+        "plannedAt": "2026-11-30T15:48:02.269Z",
+        "seconds": 44,
+        "apiCalls": 5,
+        "costUsd": 0.007570535
+      }
+    }
+  },
+  {
+    "id": "socal-october",
+    "label": "3 days in Los Angeles",
+    "query": "3 days in Los Angeles in October, as many new coasters as possible but no kiddie coasters.",
+    "result": {
+      "answer": null,
+      "itinerary": {
+        "title": "3 days of new coasters from Los Angeles, Oct 7-9 2027",
+        "summary": "Thursday at Knott's Berry Farm and Disneyland, Friday at Six Flags Magic Mountain (the biggest haul, 14 new coasters), and Saturday at Universal Studios Hollywood and Disney California Adventure. Kiddie and family coasters are excluded. Magic Mountain is only open Friday to Monday, so the Friday visit is the one that works. Expect about 28 new credits, with warm, dry weather and busy weekend crowds.",
+        "startLocation": "Los Angeles downtown, CA",
+        "totalNewCredits": 28,
+        "days": [
+          {
+            "dayNumber": 1,
+            "date": "2027-10-07",
+            "stops": [
+              {
+                "parkId": 87,
+                "parkName": "Knott's Berry Farm",
+                "openingStatus": "likely_open",
+                "openingConfidence": "low",
+                "hours": null,
+                "driveMinutesFromPrevious": 30,
+                "conditions": {
+                  "crowdLevel": 5,
+                  "crowdLabel": "moderate",
+                  "highC": 27.6,
+                  "lowC": 16,
+                  "rainChancePct": 6,
+                  "summary": "Warm and dry, about 28°C, moderate crowds on a Thursday."
+                },
+                "rideAll": {
+                  "verdict": "comfortable",
+                  "estMinutesNeeded": 240,
+                  "note": "8 new coasters at about 30 min each. Ride the long queues first: GhostRider (about 60 min typical wait), Pony Express (about 50), HangTime (about 32), Silver Bullet and Xcelerator, then the rest. Xcelerator has no queue data, so expect a standard wait."
+                },
+                "newCoasters": [
+                  {
+                    "rideId": 311,
+                    "name": "GhostRider",
+                    "url": "https://themeparkatlas.app/parks/knotts_berry_farm/rides/ghostrider",
+                    "typicalWaitMin": 60
+                  },
+                  {
+                    "rideId": 314,
+                    "name": "Xcelerator",
+                    "url": "https://themeparkatlas.app/parks/knotts_berry_farm/rides/xcelerator",
+                    "typicalWaitMin": null
+                  },
+                  {
+                    "rideId": 313,
+                    "name": "Silver Bullet",
+                    "url": "https://themeparkatlas.app/parks/knotts_berry_farm/rides/silver_bullet_313",
+                    "typicalWaitMin": 16
+                  },
+                  {
+                    "rideId": 312,
+                    "name": "HangTime",
+                    "url": "https://themeparkatlas.app/parks/knotts_berry_farm/rides/hangtime",
+                    "typicalWaitMin": 32
+                  },
+                  {
+                    "rideId": 315,
+                    "name": "Pony Express",
+                    "url": "https://themeparkatlas.app/parks/knotts_berry_farm/rides/pony_express",
+                    "typicalWaitMin": 50
+                  },
+                  {
+                    "rideId": 1624,
+                    "name": "MonteZOOMa: The Forbidden Fortress",
+                    "url": "https://themeparkatlas.app/parks/knotts_berry_farm/rides/montezooma_the_forbidden_fortress",
+                    "typicalWaitMin": 13
+                  },
+                  {
+                    "rideId": 1628,
+                    "name": "Coast Rider",
+                    "url": "https://themeparkatlas.app/parks/knotts_berry_farm/rides/coast_rider",
+                    "typicalWaitMin": 14
+                  },
+                  {
+                    "rideId": 1629,
+                    "name": "Sierra Sidewinder",
+                    "url": "https://themeparkatlas.app/parks/knotts_berry_farm/rides/sierra_sidewinder",
+                    "typicalWaitMin": 2
+                  }
+                ],
+                "parkUrl": "https://themeparkatlas.app/parks/knotts_berry_farm",
+                "latitude": 33.8437507,
+                "longitude": -118.0005672,
+                "queueSource": "queue_history"
+              },
+              {
+                "parkId": 66,
+                "parkName": "Disneyland Park",
+                "openingStatus": "likely_open",
+                "openingConfidence": "low",
+                "hours": null,
+                "driveMinutesFromPrevious": 14,
+                "conditions": {
+                  "crowdLevel": 5,
+                  "crowdLabel": "moderate",
+                  "highC": 27.8,
+                  "lowC": 15.6,
+                  "rainChancePct": 5,
+                  "summary": "Mild, dry, moderate crowds on a Thursday."
+                },
+                "rideAll": {
+                  "verdict": "comfortable",
+                  "estMinutesNeeded": 105,
+                  "note": "3 new coasters at about 35 min each. Space Mountain has the longest typical wait (about 46 min), so ride it first, then Matterhorn and Big Thunder Mountain Railroad."
+                },
+                "newCoasters": [
+                  {
+                    "rideId": 152,
+                    "name": "Space Mountain",
+                    "url": "https://themeparkatlas.app/parks/disneyland_park_66/rides/space_mountain",
+                    "typicalWaitMin": 46
+                  },
+                  {
+                    "rideId": 153,
+                    "name": "Matterhorn Bobsleds",
+                    "url": "https://themeparkatlas.app/parks/disneyland_park_66/rides/matterhorn_bobsleds",
+                    "typicalWaitMin": 32
+                  },
+                  {
+                    "rideId": 154,
+                    "name": "Big Thunder Mountain Railroad",
+                    "url": "https://themeparkatlas.app/parks/disneyland_park_66/rides/big_thunder_mountain_railroad",
+                    "typicalWaitMin": 31
+                  }
+                ],
+                "parkUrl": "https://themeparkatlas.app/parks/disneyland_park_66",
+                "latitude": 33.8136512,
+                "longitude": -117.9197351,
+                "queueSource": "queue_history"
+              }
+            ],
+            "notes": "Knott's first, then Disneyland, about 14 minutes apart. Combined about 6 hours of riding and walking, which fits a full park day. Knott's and Disneyland Thursday hours are unconfirmed.",
+            "route": {
+              "source": "osrm",
+              "coordinates": [
+                [33.843722, -118.00245],
+                [33.846633, -118.002389],
+                [33.846873, -117.959217],
+                [33.844921, -117.959026],
+                [33.844474, -117.958292],
+                [33.835516, -117.941471],
+                [33.833593, -117.934767],
+                [33.832072, -117.932123],
+                [33.827271, -117.927041],
+                [33.822943, -117.923396],
+                [33.816153, -117.91665],
+                [33.81478, -117.916489],
+                [33.814426, -117.915616],
+                [33.81408, -117.915444],
+                [33.810818, -117.915426],
+                [33.810643, -117.916046],
+                [33.810902, -117.916924],
+                [33.810403, -117.918745],
+                [33.812305, -117.919075]
+              ]
+            }
+          },
+          {
+            "dayNumber": 2,
+            "date": "2027-10-08",
+            "stops": [
+              {
+                "parkId": 122,
+                "parkName": "Six Flags Magic Mountain",
+                "openingStatus": "likely_open",
+                "openingConfidence": "low",
+                "hours": null,
+                "driveMinutesFromPrevious": 53,
+                "conditions": {
+                  "crowdLevel": 7,
+                  "crowdLabel": "busy",
+                  "highC": 29.2,
+                  "lowC": 14.1,
+                  "rainChancePct": 6,
+                  "summary": "Hot, about 29°C with a 41% chance of a hot day. Busy Friday, so start early."
+                },
+                "rideAll": {
+                  "verdict": "comfortable",
+                  "estMinutesNeeded": 280,
+                  "note": "14 new non-family coasters at about 20 min each. Ride the longest queues early: Full Throttle (about 32 min typical), Wonder Woman (about 24), Twisted Colossus and West Coast Racers (about 21 each), then Tatsu and the rest. Plan to be at the gate at opening. Friday is the only day in the window with Magic Mountain open and a plausible crowd level, so this is the key park day."
+                },
+                "newCoasters": [
+                  {
+                    "rideId": 1712,
+                    "name": "Apocalypse the Ride",
+                    "url": "https://themeparkatlas.app/parks/six_flags_magic_mountain/rides/apocalypse_the_ride",
+                    "typicalWaitMin": null
+                  },
+                  {
+                    "rideId": 556,
+                    "name": "Batman The Ride",
+                    "url": "https://themeparkatlas.app/parks/six_flags_magic_mountain/rides/batman_the_ride_556",
+                    "typicalWaitMin": 6
+                  },
+                  {
+                    "rideId": 552,
+                    "name": "Full Throttle",
+                    "url": "https://themeparkatlas.app/parks/six_flags_magic_mountain/rides/full_throttle",
+                    "typicalWaitMin": 32
+                  },
+                  {
+                    "rideId": 1714,
+                    "name": "Gold Rusher",
+                    "url": "https://themeparkatlas.app/parks/six_flags_magic_mountain/rides/gold_rusher",
+                    "typicalWaitMin": 5
+                  },
+                  {
+                    "rideId": 554,
+                    "name": "Goliath",
+                    "url": "https://themeparkatlas.app/parks/six_flags_magic_mountain/rides/goliath_554",
+                    "typicalWaitMin": 8
+                  },
+                  {
+                    "rideId": 1715,
+                    "name": "Ninja",
+                    "url": "https://themeparkatlas.app/parks/six_flags_magic_mountain/rides/six_flags_magic_mountain_ninja",
+                    "typicalWaitMin": 11
+                  },
+                  {
+                    "rideId": 1710,
+                    "name": "Scream!",
+                    "url": "https://themeparkatlas.app/parks/six_flags_magic_mountain/rides/scream",
+                    "typicalWaitMin": 5
+                  },
+                  {
+                    "rideId": 553,
+                    "name": "Tatsu",
+                    "url": "https://themeparkatlas.app/parks/six_flags_magic_mountain/rides/tatsu",
+                    "typicalWaitMin": 14
+                  },
+                  {
+                    "rideId": 1713,
+                    "name": "The Great American Revolution",
+                    "url": "https://themeparkatlas.app/parks/six_flags_magic_mountain/rides/the_great_american_revolution",
+                    "typicalWaitMin": 9
+                  },
+                  {
+                    "rideId": 1709,
+                    "name": "The Riddler's Revenge",
+                    "url": "https://themeparkatlas.app/parks/six_flags_magic_mountain/rides/the_riddler_s_revenge",
+                    "typicalWaitMin": 8
+                  },
+                  {
+                    "rideId": 549,
+                    "name": "Twisted Colossus",
+                    "url": "https://themeparkatlas.app/parks/six_flags_magic_mountain/rides/twisted_colossus",
+                    "typicalWaitMin": 21
+                  },
+                  {
+                    "rideId": 1711,
+                    "name": "Viper",
+                    "url": "https://themeparkatlas.app/parks/six_flags_magic_mountain/rides/six_flags_magic_mountain_viper",
+                    "typicalWaitMin": 6
+                  },
+                  {
+                    "rideId": 555,
+                    "name": "West Coast Racers",
+                    "url": "https://themeparkatlas.app/parks/six_flags_magic_mountain/rides/west_coast_racers",
+                    "typicalWaitMin": 21
+                  },
+                  {
+                    "rideId": 551,
+                    "name": "Wonder Woman Flight of Courage",
+                    "url": "https://themeparkatlas.app/parks/six_flags_magic_mountain/rides/wonder_woman_flight_of_courage",
+                    "typicalWaitMin": 24
+                  }
+                ],
+                "parkUrl": "https://themeparkatlas.app/parks/six_flags_magic_mountain",
+                "latitude": 34.4250568,
+                "longitude": -118.5970454,
+                "queueSource": "queue_history"
+              }
+            ],
+            "notes": "Magic Mountain is closed Thursday, and it is likely closed Sun-Wed in this window. Friday 2027-10-08 is the only good option. Expect it to be hot, so bring water and sun protection.",
+            "route": null
+          },
+          {
+            "dayNumber": 3,
+            "date": "2027-10-09",
+            "stops": [
+              {
+                "parkId": 253,
+                "parkName": "Universal Studios Hollywood",
+                "openingStatus": "likely_open",
+                "openingConfidence": "low",
+                "hours": null,
+                "driveMinutesFromPrevious": 19,
+                "conditions": {
+                  "crowdLevel": 7,
+                  "crowdLabel": "busy",
+                  "highC": 28.4,
+                  "lowC": 14.1,
+                  "rainChancePct": 5,
+                  "summary": "Hot, about 28°C, busy Saturday with long queues."
+                },
+                "rideAll": {
+                  "verdict": "comfortable",
+                  "estMinutesNeeded": 70,
+                  "note": "Only one non-kiddie new coaster is returned for Universal: Fast & Furious: Hollywood Drift. Its typical wait is about 105 min, so go right at opening. Universal reports 3 new coasters overall, so the other two are probably kiddie and were excluded."
+                },
+                "newCoasters": [
+                  {
+                    "rideId": 1128,
+                    "name": "Fast & Furious: Hollywood Drift",
+                    "url": "https://themeparkatlas.app/parks/universal_studios_hollywood/rides/fast_and_furious_hollywood_drift",
+                    "typicalWaitMin": 105
+                  }
+                ],
+                "parkUrl": "https://themeparkatlas.app/parks/universal_studios_hollywood",
+                "latitude": 34.1392322,
+                "longitude": -118.3543834,
+                "queueSource": "queue_history"
+              },
+              {
+                "parkId": 65,
+                "parkName": "Disney California Adventure Park",
+                "openingStatus": "likely_open",
+                "openingConfidence": "low",
+                "hours": null,
+                "driveMinutesFromPrevious": 53,
+                "conditions": {
+                  "crowdLevel": 8,
+                  "crowdLabel": "busy",
+                  "highC": 27.5,
+                  "lowC": 15.4,
+                  "rainChancePct": 6,
+                  "summary": "Mild, dry, busy Saturday."
+                },
+                "rideAll": {
+                  "verdict": "comfortable",
+                  "estMinutesNeeded": 120,
+                  "note": "2 new coasters at about 60 min each. Incredicoaster has the longer typical wait (about 38 min), so ride it first, then Goofy's Sky School."
+                },
+                "newCoasters": [
+                  {
+                    "rideId": 146,
+                    "name": "Incredicoaster",
+                    "url": "https://themeparkatlas.app/parks/disney_california_adventure_park/rides/incredicoaster",
+                    "typicalWaitMin": 38
+                  },
+                  {
+                    "rideId": 1205,
+                    "name": "Goofy's Sky School",
+                    "url": "https://themeparkatlas.app/parks/disney_california_adventure_park/rides/goofy_s_sky_school",
+                    "typicalWaitMin": 35
+                  }
+                ],
+                "parkUrl": "https://themeparkatlas.app/parks/disney_california_adventure_park",
+                "latitude": 33.8063981,
+                "longitude": -117.9199499,
+                "queueSource": "queue_history"
+              }
+            ],
+            "notes": "Universal in the morning for the Hollywood Drift queue, then DCA in the afternoon. The drive from Universal to Anaheim is about 53 min (estimated from the Disneyland leg, not a direct DCA lookup). Saturdays are busy, so this is the easiest day to add extra time to if needed.",
+            "route": {
+              "source": "osrm",
+              "coordinates": [
+                [34.140916, -118.35431],
+                [34.141922, -118.360996],
+                [34.137497, -118.363129],
+                [34.138659, -118.365235],
+                [34.131907, -118.350424],
+                [34.120482, -118.339099],
+                [34.110112, -118.33428],
+                [34.103112, -118.318142],
+                [34.081975, -118.296687],
+                [34.067502, -118.255456],
+                [34.053943, -118.237525],
+                [34.051761, -118.22404],
+                [34.045608, -118.221206],
+                [34.034746, -118.221564],
+                [34.030151, -118.216843],
+                [34.020422, -118.193934],
+                [34.019446, -118.179873],
+                [34.011001, -118.160907],
+                [33.977524, -118.126706],
+                [33.963518, -118.119533],
+                [33.951404, -118.103544],
+                [33.914301, -118.07729],
+                [33.900777, -118.059809],
+                [33.859833, -117.987345],
+                [33.832572, -117.932784],
+                [33.814315, -117.915526],
+                [33.804692, -117.917668]
+              ]
+            }
+          }
+        ],
+        "warnings": [
+          "All opening days are low-confidence calendar predictions, not published schedules. Confirm hours before going.",
+          "Magic Mountain is likely closed Sun-Wed in this window. The only open day with the trip plan is Friday Oct 8, which is busy and hot (about 29°C, 41% hot-day chance). Its 14 new coasters at about 20 min each (~280 min) is comfortable but will be a full day.",
+          "Driving times between parks come from the routing service, except the Universal-to-DCA leg, which is estimated from the Universal-to-Disneyland figure.",
+          "Universal reports 3 new coasters but only 1 non-kiddie coaster came back, so the others were excluded as kiddie.",
+          "Magic Mountain reports 16 new coasters but only 14 non-kiddie, non-family coasters came back, so the other two were excluded as kiddie.",
+          "Opening hours are unknown for every park; estimates assume about 9 hours per park-day.",
+          "Mild-hot days (27-29°C) and clear skies are expected, with low rain risk. Plan for heat and long queues on weekends."
+        ]
+      },
+      "stopReason": "end_turn",
+      "refusal": null,
+      "model": "claude-haiku-5-5",
+      "example": {
+        "plannedAt": "2026-11-30T15:48:02.269Z",
+        "seconds": 57,
+        "apiCalls": 6,
+        "costUsd": 0.010312995
+      }
+    }
+  },
+  {
+    "id": "tokyo-2-days",
+    "label": "2 days in Tokyo",
+    "query": "Two days in Tokyo in April. Which parks give me the most new credits?",
+    "result": {
+      "answer": null,
+      "itinerary": {
+        "title": "9 new credits in Tokyo over two days, April 2027",
+        "summary": "Yomiuriland has the most new coasters near Tokyo (5), and the two Tokyo Disney parks add 2 each. Day 1 covers both Disney parks on 7 April, which is forecast quiet with no wind flag. Day 2 covers Yomiuriland on 8 April, also quiet. Fuji-Q Highland has 6 new coasters, but it is about 100 minutes from Tokyo, so it is left out of this two-day plan.</summary>\n<parameter name=\"startLocation\">Tokyo Station, Tokyo, Japan",
+        "startLocation": "Tokyo Station, Tokyo, Japan",
+        "totalNewCredits": 9,
+        "days": [
+          {
+            "dayNumber": 1,
+            "date": "2027-04-07",
+            "stops": [
+              {
+                "parkId": 131,
+                "parkName": "Tokyo DisneySea",
+                "openingStatus": "likely_open",
+                "openingConfidence": "low",
+                "hours": null,
+                "driveMinutesFromPrevious": 21,
+                "conditions": {
+                  "crowdLevel": 4,
+                  "crowdLabel": "quiet",
+                  "highC": 16.4,
+                  "lowC": 8.5,
+                  "rainChancePct": 39,
+                  "summary": "Mild, about 16C, 39% rain chance, quiet day, no wind flag"
+                },
+                "rideAll": {
+                  "verdict": "comfortable",
+                  "estMinutesNeeded": 110,
+                  "note": "Two new coasters at about 55 min each. Ride Raging Spirits first, since its recorded peak wait is about 137 min."
+                },
+                "newCoasters": [
+                  {
+                    "rideId": 634,
+                    "name": "Raging Spirits",
+                    "url": "https://themeparkatlas.app/parks/tokyo_disneysea/rides/raging_spirits",
+                    "typicalWaitMin": 82
+                  },
+                  {
+                    "rideId": 1418,
+                    "name": "Flounder's Flying Fish Coaster",
+                    "url": "https://themeparkatlas.app/parks/tokyo_disneysea/rides/flounder_s_flying_fish_coaster",
+                    "typicalWaitMin": 26
+                  }
+                ],
+                "parkUrl": "https://themeparkatlas.app/parks/tokyo_disneysea",
+                "latitude": 35.6272587,
+                "longitude": 139.8844109,
+                "queueSource": "queue_history"
+              },
+              {
+                "parkId": 130,
+                "parkName": "Tokyo Disneyland",
+                "openingStatus": "likely_open",
+                "openingConfidence": "low",
+                "hours": null,
+                "driveMinutesFromPrevious": null,
+                "conditions": {
+                  "crowdLevel": 4,
+                  "crowdLabel": "quiet",
+                  "highC": 16.4,
+                  "lowC": 8.5,
+                  "rainChancePct": 39,
+                  "summary": "Mild, about 16C, 39% rain chance, quiet day, no wind flag"
+                },
+                "rideAll": {
+                  "verdict": "comfortable",
+                  "estMinutesNeeded": 90,
+                  "note": "Two new coasters at about 45 min each. Ride Big Thunder Mountain first (peak wait about 93 min). Walk or monorail between the Disney parks, time not checked."
+                },
+                "newCoasters": [
+                  {
+                    "rideId": 627,
+                    "name": "Big Thunder Mountain",
+                    "url": "https://themeparkatlas.app/parks/tokyo_disneyland/rides/big_thunder_mountain_627",
+                    "typicalWaitMin": 60
+                  },
+                  {
+                    "rideId": 1398,
+                    "name": "Gadget's Go Coaster",
+                    "url": "https://themeparkatlas.app/parks/tokyo_disneyland/rides/gadget_s_go_coaster",
+                    "typicalWaitMin": 20
+                  }
+                ],
+                "parkUrl": "https://themeparkatlas.app/parks/tokyo_disneyland",
+                "latitude": 35.6326586,
+                "longitude": 139.8814172,
+                "queueSource": "queue_history"
+              }
+            ],
+            "notes": "Day 1 is both Disney parks. Big Thunder and Raging Spirits are the real thrill rides. Gadget's Go Coaster and Flounder's are junior coasters.",
+            "route": {
+              "source": "osrm",
+              "coordinates": [
+                [35.628934, 139.883392],
+                [35.629198, 139.884097],
+                [35.63009, 139.883587],
+                [35.630264, 139.883886],
+                [35.630423, 139.884277],
+                [35.630638, 139.884917],
+                [35.630852, 139.885711],
+                [35.631911, 139.886976],
+                [35.631979, 139.887048],
+                [35.632055, 139.887065],
+                [35.633793, 139.884925],
+                [35.633451, 139.884693],
+                [35.633496, 139.884515],
+                [35.633207, 139.883095],
+                [35.633029, 139.88308],
+                [35.63303, 139.882834],
+                [35.632986, 139.882747]
+              ]
+            }
+          },
+          {
+            "dayNumber": 2,
+            "date": "2027-04-08",
+            "stops": [
+              {
+                "parkId": 260,
+                "parkName": "Yomiuriland",
+                "openingStatus": "likely_open",
+                "openingConfidence": "low",
+                "hours": null,
+                "driveMinutesFromPrevious": 37,
+                "conditions": {
+                  "crowdLevel": 4,
+                  "crowdLabel": "quiet",
+                  "highC": 17.1,
+                  "lowC": 7.3,
+                  "rainChancePct": 42,
+                  "summary": "Mild, about 17C, 42% rain chance, quiet day, wind about 25 km/h"
+                },
+                "rideAll": {
+                  "verdict": "comfortable",
+                  "estMinutesNeeded": 125,
+                  "note": "Five new coasters at about 25 min each. Ride Bandit, Lipovitan Rocket Luna and Spin Runway first. DinoRunner and Wan Wan are family and kiddie rides. Queue times here are estimates, not recorded data."
+                },
+                "newCoasters": [
+                  {
+                    "rideId": 3734,
+                    "name": "Bandit",
+                    "url": "https://themeparkatlas.app/parks/yomiuriland/rides/bandit",
+                    "typicalWaitMin": null
+                  },
+                  {
+                    "rideId": 3735,
+                    "name": "Lipovitan Rocket☆Luna",
+                    "url": "https://themeparkatlas.app/parks/yomiuriland/rides/lipovitan_rocket_luna",
+                    "typicalWaitMin": null
+                  },
+                  {
+                    "rideId": 3736,
+                    "name": "Spin Runway",
+                    "url": "https://themeparkatlas.app/parks/yomiuriland/rides/spin_runway",
+                    "typicalWaitMin": null
+                  },
+                  {
+                    "rideId": 3737,
+                    "name": "DinoRunner",
+                    "url": "https://themeparkatlas.app/parks/yomiuriland/rides/dinorunner",
+                    "typicalWaitMin": null
+                  },
+                  {
+                    "rideId": 3738,
+                    "name": "Wan Wan Coaster Wandit",
+                    "url": "https://themeparkatlas.app/parks/yomiuriland/rides/wan_wan_coaster_wandit",
+                    "typicalWaitMin": null
+                  }
+                ],
+                "parkUrl": "https://themeparkatlas.app/parks/yomiuriland",
+                "latitude": 35.6252459,
+                "longitude": 139.5187982,
+                "queueSource": "crowd_estimate"
+              }
+            ],
+            "notes": "Quiet weekdays with a dry-ish forecast. Yomiuriland is the best single park for new credits near Tokyo.",
+            "route": null
+          }
+        ],
+        "warnings": [
+          "All opening statuses are low-confidence calendar predictions. Check the official hours before you go.",
+          "Fuji-Q Highland has the most new coasters (6), but it is about 100 minutes away and is not in this plan. Three of its six are family or kiddie rides.",
+          "About 40% rain chance on both days. Raging Spirits and Big Thunder may pause in heavy rain or high wind.",
+          "Yomiuriland crowd figures are estimates, not recorded queue data.",
+          "Of the 9 new coasters, 4 are kiddie or family rides (Gadget's Go, Flounder's, DinoRunner, Wan Wan). Only 5 are thrill coasters."
+        ]
+      },
+      "stopReason": "end_turn",
+      "refusal": null,
+      "model": "claude-haiku-5-5",
+      "example": {
+        "plannedAt": "2026-11-30T15:48:02.269Z",
+        "seconds": 37,
+        "apiCalls": 4,
+        "costUsd": 0.0075121
+      }
+    }
+  }
+]
