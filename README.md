@@ -175,6 +175,51 @@ Any model on [OpenRouter](https://openrouter.ai/models) can plan trips. OpenRout
 - Logs are JSON lines ([pino](https://getpino.io)), readable in a terminal (`LOG_PRETTY=true`, the default in a terminal outside production). `LOG_LEVEL` sets the level. Every request gets an id, sent back as `X-Request-Id`, and each plan logs one `plan_finished` (or `plan_failed`) line with its model, calls, tokens, cost, time and credits.
 - For [LangSmith](https://smith.langchain.com) tracing, set `LANGSMITH_TRACING=true`, `LANGSMITH_API_KEY` and optionally `LANGSMITH_PROJECT`. Each plan becomes a trace with the topic check, every model call (messages, reply, tokens, cost) and every tool call (input and result). User ids are left out. Tracing is off unless set, and a tracing failure never stops a plan.
 
+### Example plans
+
+The app has four saved plans that open instantly, with no model call and no cost: real plans from the eval run on 30 November 2026, kept in [`client/src/examples/examples.json`](client/src/examples/examples.json). They're linked under the form, and each has its own shareable link:
+
+- `?example=amsterdam-may`
+- `?example=orlando-thrills`
+- `?example=socal-october`
+- `?example=tokyo-2-days`
+
+The example banner has a "Copy link" button. To add one, copy a passing case's itinerary from an eval results file into `examples.json`.
+
+### All settings
+
+Every setting goes in `server/.env` (or the host's environment variables), and `server/.env.example` lists them all. Only the first three are required.
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `ANTHROPIC_API_KEY` | (required) | Claude API key, for the planner and the topic check |
+| `DATABASE_URL` | (required) | Postgres connection string |
+| `DEFAULT_USER_ID` | (required) | Whose ride log to plan against when a request doesn't send `userId` |
+| `CLAUDE_MODEL` | `claude-haiku-5-5` | The default planner model, a Claude id or an OpenRouter id |
+| `CLAUDE_EFFORT` | `medium` | Claude's effort: `low`, `medium`, `high`, `xhigh` or `max` |
+| `CLAUDE_PROMPT_CACHE` | off | `true` turns on prompt caching |
+| `GUARD_MODEL` | `claude-haiku-5-5` | The topic check's model |
+| `OPENROUTER_API_KEY` | none | Needed for OpenRouter models ([Other models](#other-models-openrouter)) |
+| `PLANNER_MODELS` | none | Extra models a request may pick, comma-separated |
+| `PLAN_RATE_LIMIT`, `PLAN_RATE_WINDOW_MINUTES` | 10 per 15 | Plans per visitor IP per window |
+| `TRUST_PROXY` | 1 hop on Railway, else off | Proxies in front of the API, so the rate limit sees real IPs |
+| `DAILY_MAX_COST_USD` | `2` | Estimated model spend per UTC day across all visitors; `0` turns it off |
+| `PLAN_TIMEOUT_SECONDS` | `180` | Time limit per plan |
+| `PLAN_MAX_ITERATIONS` | `15` | Model calls per plan |
+| `PLAN_MAX_COST_USD` | `0.50` | Estimated spend per plan |
+| `PLAN_TASK_BUDGET_TOKENS` | `80000` | Token budget Claude is told about |
+| `PLAN_MAX_TRIP_DAYS` | `14` | Longest trip it will plan |
+| `LOG_LEVEL`, `LOG_PRETTY` | `info`, on in a terminal | Log level, and readable lines instead of JSON |
+| `LANGSMITH_TRACING`, `LANGSMITH_API_KEY`, `LANGSMITH_PROJECT` | off | LangSmith tracing ([Logs and tracing](#logs-and-tracing)) |
+| `CORS_ORIGINS` | none | More browser origins allowed to call the API |
+| `OSRM_URL` | public OSRM demo | Routing server for drive times and map routes |
+| `ATLAS_BASE_URL` | `https://themeparkatlas.app` | Base for park and ride links |
+| `TEST_DATABASE_URL` | `DATABASE_URL` + `_test` | The test database |
+| `EVAL_USER_ID` | `DEFAULT_USER_ID` | Whose ride log the eval uses |
+| `PORT` | `4000` | API port |
+
+The client has one setting, `VITE_API_URL` (see [Deploying](#deploying)).
+
 ## Running
 
 From the project root, in two terminals:
