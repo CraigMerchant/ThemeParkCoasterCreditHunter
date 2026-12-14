@@ -27,10 +27,24 @@ export function findParksNearTool({ userId }) {
         .default(0)
         .describe("Only parks with at least this many new coasters"),
       limit: z.number().int().min(1).max(100).default(30),
-      excludeKiddie: z.boolean().default(false).describe("Don't count kiddie and junior coasters"),
-      excludeFamily: z.boolean().default(false).describe("Don't count family coasters either"),
+      excludeKiddie: z
+        .boolean()
+        .default(false)
+        .describe("Don't count kiddie and junior coasters"),
+      excludeFamily: z
+        .boolean()
+        .default(false)
+        .describe("Don't count family coasters either"),
     }),
-    run: async ({ latitude, longitude, radiusKm, minNewCoasters, limit, excludeKiddie, excludeFamily }) => {
+    run: async ({
+      latitude,
+      longitude,
+      radiusKm,
+      minNewCoasters,
+      limit,
+      excludeKiddie,
+      excludeFamily,
+    }) => {
       const rows = await query(
         `WITH parks AS (
            SELECT p.*,
@@ -59,7 +73,16 @@ export function findParksNearTool({ userId }) {
          HAVING count(r."ID") FILTER (WHERE u."RideID" IS NULL) >= $5
           ORDER BY p.distance_km
           LIMIT $6`,
-        [latitude, longitude, userId, radiusKm, minNewCoasters, limit, excludeKiddie, excludeFamily],
+        [
+          latitude,
+          longitude,
+          userId,
+          radiusKm,
+          minNewCoasters,
+          limit,
+          excludeKiddie,
+          excludeFamily,
+        ],
       );
       return JSON.stringify({ count: rows.length, parks: rows });
     },

@@ -6,13 +6,22 @@ import { startApp } from "./helpers/server.js";
 import { closePool } from "./helpers/db.js";
 
 let api;
-before(async () => { api = await startApp(); });
-after(async () => { await api.stop(); await closePool(); });
+before(async () => {
+  api = await startApp();
+});
+after(async () => {
+  await api.stop();
+  await closePool();
+});
 
 const preflight = (origin) =>
   fetch(`${api.base}/api/trips/plan/stream`, {
     method: "OPTIONS",
-    headers: { Origin: origin, "Access-Control-Request-Method": "POST", "Access-Control-Request-Headers": "content-type" },
+    headers: {
+      Origin: origin,
+      "Access-Control-Request-Method": "POST",
+      "Access-Control-Request-Headers": "content-type",
+    },
   });
 
 describe("CORS origins", () => {
@@ -46,10 +55,15 @@ describe("CORS origins", () => {
   });
 
   it("adds extra origins from CORS_ORIGINS", () => {
-    const allowed = allowedOrigins({ CORS_ORIGINS: " https://preview.example/ , https://two.example" });
+    const allowed = allowedOrigins({
+      CORS_ORIGINS: " https://preview.example/ , https://two.example",
+    });
     assert.ok(isAllowedOrigin("https://preview.example", allowed));
     assert.ok(isAllowedOrigin("https://two.example", allowed));
-    assert.equal(isAllowedOrigin("https://preview.example", allowedOrigins({})), false);
+    assert.equal(
+      isAllowedOrigin("https://preview.example", allowedOrigins({})),
+      false,
+    );
   });
 });
 
@@ -57,9 +71,15 @@ describe("CORS headers", () => {
   it("answers preflight from an allowed site", async () => {
     const res = await preflight("https://hunter.themeparkatlas.app");
     assert.equal(res.status, 204);
-    assert.equal(res.headers.get("access-control-allow-origin"), "https://hunter.themeparkatlas.app");
+    assert.equal(
+      res.headers.get("access-control-allow-origin"),
+      "https://hunter.themeparkatlas.app",
+    );
     assert.match(res.headers.get("access-control-allow-methods"), /POST/);
-    assert.match(res.headers.get("access-control-allow-headers"), /Content-Type/i);
+    assert.match(
+      res.headers.get("access-control-allow-headers"),
+      /Content-Type/i,
+    );
   });
 
   it("sends no allow-origin header to other sites", async () => {
@@ -68,15 +88,26 @@ describe("CORS headers", () => {
   });
 
   it("adds the header to normal and error responses for allowed origins", async () => {
-    const ok = await fetch(`${api.base}/health`, { headers: { Origin: "http://localhost:5174" } });
-    assert.equal(ok.headers.get("access-control-allow-origin"), "http://localhost:5174");
+    const ok = await fetch(`${api.base}/health`, {
+      headers: { Origin: "http://localhost:5174" },
+    });
+    assert.equal(
+      ok.headers.get("access-control-allow-origin"),
+      "http://localhost:5174",
+    );
     const bad = await fetch(`${api.base}/api/trips/plan`, {
       method: "POST",
-      headers: { Origin: "https://coastercredithunter.netlify.app", "Content-Type": "application/json" },
+      headers: {
+        Origin: "https://coastercredithunter.netlify.app",
+        "Content-Type": "application/json",
+      },
       body: "{}",
     });
     assert.equal(bad.status, 400);
-    assert.equal(bad.headers.get("access-control-allow-origin"), "https://coastercredithunter.netlify.app");
+    assert.equal(
+      bad.headers.get("access-control-allow-origin"),
+      "https://coastercredithunter.netlify.app",
+    );
   });
 
   it("leaves requests without an Origin alone", async () => {

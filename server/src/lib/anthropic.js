@@ -16,7 +16,8 @@ const SERVER_FALLBACK_MODELS = new Set([
   "claude-fable-5-1",
   "claude-fable-5-2",
 ]);
-export const supportsServerFallbacks = (model) => SERVER_FALLBACK_MODELS.has(model);
+export const supportsServerFallbacks = (model) =>
+  SERVER_FALLBACK_MODELS.has(model);
 
 // low | medium | high | xhigh | max. Medium is the suggested start for
 // multi-step tool use on Sonnet 5.5; higher costs more tokens.

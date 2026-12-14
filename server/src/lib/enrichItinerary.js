@@ -52,6 +52,10 @@ export async function enrichItinerary(itinerary) {
     }),
   );
   // Count the credits from the list itself, so the total always matches what's shown.
-  const totalNewCredits = new Set(days.flatMap((d) => d.stops.flatMap((s) => s.newCoasters.map((c) => c.rideId)))).size;
+  const totalNewCredits = new Set(
+    days.flatMap((d) =>
+      d.stops.flatMap((s) => s.newCoasters.map((c) => c.rideId)),
+    ),
+  ).size;
   return { ...linked, days, totalNewCredits };
 }

@@ -11,5 +11,8 @@ test("falls back to the local API", () => {
 test("uses VITE_API_URL without a trailing slash", () => {
   assert.equal(apiBase("https://api.example.com"), "https://api.example.com");
   assert.equal(apiBase("https://api.example.com/"), "https://api.example.com");
-  assert.equal(apiBase(" https://api.example.com// "), "https://api.example.com");
+  assert.equal(
+    apiBase(" https://api.example.com// "),
+    "https://api.example.com",
+  );
 });

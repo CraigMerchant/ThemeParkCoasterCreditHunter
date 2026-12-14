@@ -21,7 +21,9 @@ const args = process.argv.slice(2);
 const caseArg = args.includes("--case")
   ? (args[args.indexOf("--case") + 1] ?? "")
   : null;
-const modelArg = args.includes("--model") ? args[args.indexOf("--model") + 1] : null;
+const modelArg = args.includes("--model")
+  ? args[args.indexOf("--model") + 1]
+  : null;
 if (args.includes("--model") && !modelArg?.startsWith("claude-")) {
   throw new Error("--model needs a model id, e.g. --model claude-sonnet-5-5");
 }
@@ -131,7 +133,9 @@ console.log(
   `\nPass rate: ${passed}/${results.length} cases (${pct}%), ${checksPassed}/${allChecks.length} checks`,
 );
 const totalCredits = results.reduce((sum, r) => sum + (r.credits ?? 0), 0);
-console.log(`Credits planned: ${totalCredits} in total, ${(totalCredits / results.length).toFixed(1)} per trip`);
+console.log(
+  `Credits planned: ${totalCredits} in total, ${(totalCredits / results.length).toFixed(1)} per trip`,
+);
 console.log(
   `Cost: ${money(totalCost)} this run, ${money(totalCost / results.length)} per plan on average`,
 );

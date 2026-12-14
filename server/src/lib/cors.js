@@ -30,7 +30,8 @@ export function isAllowedOrigin(origin, allowed = allowedOrigins()) {
 export function corsMiddleware() {
   const allowed = allowedOrigins();
   return cors({
-    origin: (origin, callback) => callback(null, !origin || isAllowedOrigin(origin, allowed)),
+    origin: (origin, callback) =>
+      callback(null, !origin || isAllowedOrigin(origin, allowed)),
     methods: ["GET", "POST", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Accept"],
     maxAge: 600,

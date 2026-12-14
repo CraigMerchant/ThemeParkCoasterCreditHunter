@@ -102,7 +102,10 @@ function withProgress(tools, onEvent) {
 // The date facts Claude plans with: today, plus the resolved trip window.
 export function dateContext(tripWindow, today = todayIso(), tripDays = null) {
   const lines = [`Today's date is ${today}.`];
-  if (tripDays) lines.push(`Trip length: ${tripDays} day${tripDays === 1 ? "" : "s"}. Plan exactly that many days.`);
+  if (tripDays)
+    lines.push(
+      `Trip length: ${tripDays} day${tripDays === 1 ? "" : "s"}. Plan exactly that many days.`,
+    );
   if (tripWindow) {
     lines.push(
       `Trip window: ${tripWindow.label}, ${tripWindow.start} to ${tripWindow.end}. Choose the trip dates inside this window.`,
@@ -128,7 +131,15 @@ export function dateContext(tripWindow, today = todayIso(), tripDays = null) {
  */
 export async function planTrip(
   query,
-  { userId, tripWindow, tripDays = null, onEvent, onUsage, signal, model = CLAUDE_MODEL },
+  {
+    userId,
+    tripWindow,
+    tripDays = null,
+    onEvent,
+    onUsage,
+    signal,
+    model = CLAUDE_MODEL,
+  },
 ) {
   const streaming = typeof onEvent === "function";
   let itinerary = null;
@@ -169,7 +180,9 @@ export async function planTrip(
     // retries on a fallback model.
     // Only for models that have them (not Haiku 5.5).
     betas: [
-      ...(supportsServerFallbacks(model) ? ["server-side-fallback-2026-07-01"] : []),
+      ...(supportsServerFallbacks(model)
+        ? ["server-side-fallback-2026-07-01"]
+        : []),
       "task-budgets-2026-03-13",
     ],
     ...(supportsServerFallbacks(model) && { fallbacks: "default" }),
@@ -237,7 +250,10 @@ export async function planTrip(
         cacheReadTokens: message.usage.cache_read_input_tokens ?? 0,
         cacheWriteTokens: message.usage.cache_creation_input_tokens ?? 0,
       });
-      usage.estCostUsd = callCost == null || usage.estCostUsd == null ? null : usage.estCostUsd + callCost;
+      usage.estCostUsd =
+        callCost == null || usage.estCostUsd == null
+          ? null
+          : usage.estCostUsd + callCost;
       onUsage?.({ ...usage, model: message.model });
 
       // Never stop on the call that saves the plan, or the finished work is lost.
