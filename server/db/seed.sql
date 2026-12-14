@@ -11,38 +11,38 @@ INSERT INTO "Manufacturers" ("ID", "Name") VALUES
 
 INSERT INTO "ThemeParks" ("ID", "Name", "Slug", "City", "Country", "ParkType", "IsSeasonal", "TimeZone", "Latitude", "Longitude") VALUES
   (1, 'Efteling', 'efteling', 'Kaatsheuvel', 'Netherlands', 'Theme Park', false, 'Europe/Amsterdam', 51.6500, 5.0436),
-  (2, 'Walibi Holland', 'walibi-holland', 'Biddinghuizen', 'Netherlands', 'Theme Park', true, 'Europe/Amsterdam', 52.4386, 5.7656),
+  (2, 'Walibi Holland', 'walibi_holland', 'Biddinghuizen', 'Netherlands', 'Theme Park', true, 'Europe/Amsterdam', 52.4386, 5.7656),
   (3, 'Toverland', 'toverland', 'Sevenum', 'Netherlands', 'Theme Park', false, 'Europe/Amsterdam', 51.3972, 5.9847),
-  (4, 'Walibi Belgium', 'walibi-belgium', 'Wavre', 'Belgium', 'Theme Park', true, 'Europe/Brussels', 50.7006, 4.5939),
+  (4, 'Walibi Belgium', 'walibi_belgium', 'Wavre', 'Belgium', 'Theme Park', true, 'Europe/Brussels', 50.7006, 4.5939),
   (5, 'Phantasialand', 'phantasialand', 'Brühl', 'Germany', 'Theme Park', false, 'Europe/Berlin', 50.7997, 6.8794),
-  (6, 'Movie Park Germany', 'movie-park-germany', 'Bottrop', 'Germany', 'Theme Park', true, 'Europe/Berlin', 51.6236, 6.9733);
+  (6, 'Movie Park Germany', 'movie_park_germany', 'Bottrop', 'Germany', 'Theme Park', true, 'Europe/Berlin', 51.6236, 6.9733);
 SELECT setval(pg_get_serial_sequence('"ThemeParks"', 'ID'), 6);
 
 INSERT INTO "Rides" ("ID", "ThemeParksID", "Name", "Slug", "IsRollercoaster", "RideType", "CoasterType", "ThrillLevel", "MinimumHeight", "ManufacturerID", "OpeningYear") VALUES
-  (1, 1, 'Baron 1898', 'baron-1898', true, 'Dive Coaster', 'Steel', 'High', 132, 2, 2015),
-  (2, 1, 'Joris en de Draak', 'joris-en-de-draak', true, 'Wooden Roller Coaster', 'Wooden', 'High', 110, 5, 2010),
+  (1, 1, 'Baron 1898', 'baron_1898', true, 'Dive Coaster', 'Steel', 'High', 132, 2, 2015),
+  (2, 1, 'Joris en de Draak', 'joris_en_de_draak', true, 'Wooden Roller Coaster', 'Wooden', 'High', 110, 5, 2010),
   (3, 1, 'Python', 'python', true, 'Looping Coaster', 'Steel', 'High', 120, 1, 1981),
-  (4, 1, 'Vogel Rok', 'vogel-rok', true, 'Enclosed Roller Coaster', 'Steel', 'Medium', 120, 1, 1998),
-  (5, 1, 'Max & Moritz', 'max-moritz', true, 'Family Roller Coaster', 'Steel', 'Medium', 100, 3, 2020),
+  (4, 1, 'Vogel Rok', 'vogel_rok', true, 'Enclosed Roller Coaster', 'Steel', 'Medium', 120, 1, 1998),
+  (5, 1, 'Max & Moritz', 'max_moritz', true, 'Family Roller Coaster', 'Steel', 'Medium', 100, 3, 2020),
   (6, 2, 'Goliath', 'goliath', true, 'Hyper Roller Coaster', 'Steel', 'VeryHigh', 132, 4, 2002),
   (7, 2, 'Untamed', 'untamed', true, 'Hybrid Roller Coaster', 'Hybrid', 'VeryHigh', 120, 6, 2019),
-  (8, 2, 'Lost Gravity', 'lost-gravity', true, 'Big Dipper', 'Steel', 'High', 120, 3, 2016),
-  (9, 2, 'Speed of Sound', 'speed-of-sound', true, 'Boomerang', 'Steel', 'High', 120, 1, 2000),
+  (8, 2, 'Lost Gravity', 'lost_gravity', true, 'Big Dipper', 'Steel', 'High', 120, 3, 2016),
+  (9, 2, 'Speed of Sound', 'speed_of_sound', true, 'Boomerang', 'Steel', 'High', 120, 1, 2000),
   (10, 2, 'Drako', 'drako', true, 'Junior Roller Coaster', 'Steel', 'Low', 100, 1, 2002),
   (11, 3, 'Troy', 'troy', true, 'Wooden Roller Coaster', 'Wooden', 'High', 120, 5, 2007),
   (12, 3, 'Fenix', 'fenix', true, 'Wing Coaster', 'Steel', 'VeryHigh', 130, 2, 2018),
-  (13, 3, 'Booster Bike', 'booster-bike', true, 'Launched Roller Coaster', 'Steel', 'High', 120, 1, 2004),
+  (13, 3, 'Booster Bike', 'booster_bike', true, 'Launched Roller Coaster', 'Steel', 'High', 120, 1, 2004),
   (14, 3, 'Dwervelwind', 'dwervelwind', true, 'Spinning Coaster', 'Steel', 'Medium', 110, 3, 2012),
   (15, 4, 'Kondaa', 'kondaa', true, 'Hyper Roller Coaster', 'Steel', 'VeryHigh', 130, 4, 2021),
   (16, 4, 'Pulsar', 'pulsar', true, 'Water Coaster', 'Steel', 'High', 120, 3, 2016),
-  (17, 4, 'Calamity Mine', 'calamity-mine', true, 'Mine Train', 'Steel', 'Medium', 110, 1, 1992),
-  (18, 4, 'Fun Pilot', 'fun-pilot', true, 'Kiddie Roller Coaster', 'Steel', 'VeryLow', 90, 1, 2013),
+  (17, 4, 'Calamity Mine', 'calamity_mine', true, 'Mine Train', 'Steel', 'Medium', 110, 1, 1992),
+  (18, 4, 'Fun Pilot', 'fun_pilot', true, 'Kiddie Roller Coaster', 'Steel', 'VeryLow', 90, 1, 2013),
   (19, 5, 'Taron', 'taron', true, 'Launched Roller Coaster', 'Steel', 'VeryHigh', 130, 4, 2016),
-  (20, 5, 'Black Mamba', 'black-mamba', true, 'Inverted Coaster', 'Steel', 'VeryHigh', 140, 2, 2006),
+  (20, 5, 'Black Mamba', 'black_mamba', true, 'Inverted Coaster', 'Steel', 'VeryHigh', 140, 2, 2006),
   (21, 5, 'F.L.Y.', 'fly', true, 'Flying Coaster', 'Steel', 'VeryHigh', 130, 1, 2020),
-  (22, 5, 'Colorado Adventure', 'colorado-adventure', true, 'Mine Train', 'Steel', 'Medium', 120, 1, 1996),
-  (23, 6, 'Star Trek: Operation Enterprise', 'star-trek-operation-enterprise', true, 'Launched Roller Coaster', 'Steel', 'VeryHigh', 130, 3, 2017),
-  (24, 6, 'Van Helsing''s Factory', 'van-helsings-factory', true, 'Enclosed Roller Coaster', 'Steel', 'Medium', 120, 2, 2011),
+  (22, 5, 'Colorado Adventure', 'colorado_adventure', true, 'Mine Train', 'Steel', 'Medium', 120, 1, 1996),
+  (23, 6, 'Star Trek: Operation Enterprise', 'star_trek_operation_enterprise', true, 'Launched Roller Coaster', 'Steel', 'VeryHigh', 130, 3, 2017),
+  (24, 6, 'Van Helsing''s Factory', 'van_helsings_factory', true, 'Enclosed Roller Coaster', 'Steel', 'Medium', 120, 2, 2011),
   (25, 6, 'Excalibur', 'excalibur', false, 'Water Ride', NULL, NULL, 100, NULL, 1996);
 SELECT setval(pg_get_serial_sequence('"Rides"', 'ID'), 25);
 

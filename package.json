@@ -11,5 +11,8 @@
     "test": "npm --prefix server test && npm --prefix client test",
     "test:db:setup": "npm --prefix server run test:db:setup",
     "eval": "npm --prefix server run eval --"
+  },
+  "engines": {
+    "node": ">=22.18"
   }
 }

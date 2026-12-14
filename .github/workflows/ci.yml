@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   server:
-    name: Server tests
+    name: Server lint, types and tests
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -38,6 +38,9 @@ jobs:
       - run: npm ci
       - name: Check formatting
         run: npm run format:check
+      - run: npm run lint
+      - name: Check types
+        run: npm run typecheck
       # Tests never call Claude (a local fake stands in) and need no secrets.
       - name: Create test settings
         run: echo "TEST_DATABASE_URL=postgresql://postgres:postgres@localhost:5432/credit_hunter_test" > .env

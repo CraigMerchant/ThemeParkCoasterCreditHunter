@@ -1,0 +1,10 @@
+{
+  // Tests are checked too, but more loosely: fixtures and fake API replies
+  // don't need full type annotations.
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "noImplicitAny": false,
+    "strictNullChecks": false
+  },
+  "include": ["."]
+}

@@ -3,19 +3,21 @@
   "version": "0.1.0",
   "description": "API for tracking theme park ride credits",
   "type": "module",
-  "main": "src/server.js",
+  "main": "src/server.ts",
   "private": true,
   "engines": {
-    "node": ">=20"
+    "node": ">=22.18"
   },
   "scripts": {
-    "start": "node src/server.js",
-    "dev": "node --watch src/server.js",
+    "start": "node src/server.ts",
+    "dev": "node --watch src/server.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "node --env-file=.env --test --test-concurrency=1 --test-timeout=30000 test/*.test.js",
-    "test:db:setup": "node --env-file=.env scripts/setup-test-db.js",
-    "eval": "node --env-file=.env eval/run.js"
+    "test": "node --env-file=.env --test --test-concurrency=1 --test-timeout=30000 test/*.test.ts",
+    "test:db:setup": "node --env-file=.env scripts/setup-test-db.ts",
+    "eval": "node --env-file=.env eval/run.ts",
+    "typecheck": "tsc && tsc -p test",
+    "lint": "oxlint src test eval scripts"
   },
   "license": "ISC",
   "dependencies": {
@@ -24,10 +26,21 @@
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
     "express-rate-limit": "^8.7.5",
+    "langsmith": "^0.14.6",
+    "openai": "^7.74.0",
     "pg": "^8.23.1",
+    "pino": "^10.4.0",
+    "pino-http": "^11.0.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "prettier": "^3.10.1"
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "oxlint": "^1.98.0",
+    "pino-pretty": "^13.2.0",
+    "prettier": "^3.10.1",
+    "typescript": "^7.0.2"
   }
 }
