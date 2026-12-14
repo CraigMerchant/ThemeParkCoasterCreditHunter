@@ -9,20 +9,24 @@
 
 ![Screen recording of the app](./docs/demo.gif)
 
-**Built with** Node.js, Express 5, the Claude API (tool use, streaming, prompt caching), Postgres, Zod, React 19, Vite, Leaflet and OSRM, with GitHub Actions for CI. The API runs on Railway and the app on Netlify.
+**Built with** TypeScript, Node.js, Express 5, the Claude API (tool use, streaming, prompt caching), OpenRouter, LangSmith, Postgres, Zod, pino, React 19, Vite, Leaflet and OSRM, with GitHub Actions for CI. The API runs on Railway and the app on Netlify.
 
 ## What's interesting here
 
-- **An agent with real tools, not a chatbot.** Claude works the problem in a tool loop: it reads your ride log, finds parks in range, filters coasters, checks opening days, weather and crowds, works out drive times, then saves a plan in a strict JSON schema ([`tripPlanner.js`](server/src/agent/tripPlanner.js), [`tools/`](server/src/agent/tools/)).
+- **An agent with real tools, not a chatbot.** Claude works the problem in a tool loop: it reads your ride log, finds parks in range, filters coasters, checks opening days, weather and crowds, works out drive times, then saves a plan in a strict JSON schema ([`tripPlanner.ts`](server/src/agent/tripPlanner.ts), [`tools/`](server/src/agent/tools/)).
 - **Facts come from code, not the model.** Dates are resolved in code ("May" asked in November means next May), and links, coordinates, routes and queue estimates are added after Claude is done, so the model can't invent them.
 - **Guardrails and cost control.** Rate limiting per visitor, a cheap Haiku topic check that fails closed, a trip-length limit, per-plan caps on time, calls and spend, and a daily spend cap for the whole API.
+- **Claude by default, any model through OpenRouter.** Model ids with a slash (`openai/gpt-5.2`) run through OpenRouter in their own OpenAI-compatible tool loop, with the same tools and limits. The app has a model picker, and the API only allows the models you list.
+- **Observable.** JSON logs with request ids and a cost line per plan, a `/health` check, and optional LangSmith tracing of every model and tool call.
 - **Measured, not guessed.** An [eval](#eval-opt-in-spends-real-credits) runs 8 real trip requests and grades every plan in code against the database and the routing service. Haiku 5.5 passed 8/8 at about $0.008 a plan, 12 times cheaper than Sonnet for 5% fewer credits, which is why Haiku is the default.
-- **Tested without spending a cent.** 155 tests run against a local fake Claude server and a throwaway Postgres, with every database test in a rolled-back transaction. CI runs them on every push.
-- **A streaming UI.** Progress streams over server-sent events while Claude works (each tool step and a summary of its reasoning), then the itinerary and a day-by-day map.
+- **Tested without spending a cent.** 181 tests run against local fake Claude and OpenRouter servers and a throwaway Postgres, with every database test in a rolled-back transaction. CI runs them on every push.
+- **A streaming UI.** Progress streams over server-sent events while Claude works (each tool step and a summary of its reasoning), then the itinerary and a day-by-day map. [Example plans](https://hunter.themeparkatlas.app/?example=amsterdam-may) open instantly with no model call.
+
+The reasoning behind these choices, and what they trade away, is in [docs/design-decisions.md](docs/design-decisions.md).
 
 ## Quick start
 
-You need Node.js 20 or newer, Docker (or your own Postgres) and an [Anthropic API key](https://console.anthropic.com).
+You need Node.js 22.18 or newer, Docker (or your own Postgres) and an [Anthropic API key](https://console.anthropic.com).
 
 ```bash
 npm run install:all
@@ -36,6 +40,8 @@ In `server/.env`, set `ANTHROPIC_API_KEY` and:
 DATABASE_URL=postgresql://postgres:postgres@localhost:5433/credit_hunter
 DEFAULT_USER_ID=00000000-0000-4000-8000-000000000001   # the demo ride log
 ```
+
+The server is TypeScript that Node runs directly, so there's no build step (`npm run typecheck` checks the types).
 
 Then `npm run server` and `npm run client` in two terminals, and open http://localhost:5174. The demo data ([`server/db/seed.sql`](server/db/seed.sql)) covers six parks in the Netherlands, Belgium and Germany, so try a trip from Amsterdam. To run the tests without an API key, see [Tests](#tests).
 
@@ -51,7 +57,7 @@ flowchart TD
         form["Query form<br/>10–1000 characters"]
     end
 
-    subgraph CHECKS["2 · API checks before any planning (server/src/routes/trips.js)"]
+    subgraph CHECKS["2 · API checks before any planning (server/src/routes/trips.ts)"]
         rate["Rate limit<br/>10 plans per 15 min per IP"]
         length["Length<br/>10–1000 characters"]
         guard["Topic, trip length and month<br/>Claude Haiku 5.5, structured output"]
@@ -60,7 +66,7 @@ flowchart TD
 
     rejected["Friendly error in the app<br/>429 · 400 · 422 off topic or over 14 days · 503"]
 
-    subgraph PLANNER["3 · Planner (server/src/agent/tripPlanner.js)"]
+    subgraph PLANNER["3 · Planner (server/src/agent/tripPlanner.ts)"]
         claude["Claude tool loop (Haiku 5.5 by default)<br/>cached prompt + today's date + trip window<br/><i>stops at 3 min · 15 calls · $0.50</i>"]
     end
 
@@ -139,7 +145,7 @@ flowchart TD
 
 ## Requirements
 
-Node.js 20 or newer, and a Postgres database: `docker compose up -d` starts one with the schema ([`server/db/schema.sql`](server/db/schema.sql)) and demo data (see [Quick start](#quick-start)).
+Node.js 22.18 or newer, and a Postgres database: `docker compose up -d` starts one with the schema ([`server/db/schema.sql`](server/db/schema.sql)) and demo data (see [Quick start](#quick-start)).
 
 ## Setup
 
@@ -153,7 +159,21 @@ Then set `ANTHROPIC_API_KEY`, `DATABASE_URL` (Postgres) and `DEFAULT_USER_ID` in
 - `CLAUDE_MODEL` defaults to `claude-haiku-5-5`, the cheapest. Use `claude-sonnet-5-5` for a stronger planner or `claude-opus-5-5` for the strongest. On Sonnet and Opus a refused request is retried on a fallback model (server-side fallbacks); Haiku 5.5 doesn't have that, so a refusal there comes back as `refusal` in the result.
 - `CLAUDE_EFFORT` is `low`, `medium` (default), `high`, `xhigh` or `max`. Higher thinks harder and costs more.
 - `CLAUDE_PROMPT_CACHE=true` turns on prompt caching (off unless set; `.env.example` turns it on). It caches the tool definitions and system prompt, plus each turn of the tool loop, so repeated input in a plan is billed at the cache-read rate. The response's `usage` shows `cacheReadTokens` and `cacheWriteTokens` so you can see the effect.
-- `GUARD_MODEL` is the model for the topic check (default `claude-haiku-5-5`).
+- `GUARD_MODEL` is the model for the topic check (default `claude-haiku-5-5`). The topic check always runs on Claude.
+
+### Other models (OpenRouter)
+
+Any model on [OpenRouter](https://openrouter.ai/models) can plan trips. OpenRouter ids have a slash, such as `openai/gpt-5.2`; Claude ids don't. Set:
+
+- `OPENROUTER_API_KEY`, from openrouter.ai.
+- `PLANNER_MODELS`, the extra models a request may pick, comma-separated: for example `claude-sonnet-5-5,openai/gpt-5.2`. The default (`CLAUDE_MODEL`) is always allowed, and nothing else is, so visitors can't pick an expensive model. With more than one model, the app shows a model picker.
+
+`CLAUDE_MODEL` can be an OpenRouter id too, to make it the default. OpenRouter models get the same prompt, tools and limits as Claude. Their cost comes from OpenRouter's usage accounting. They don't get the Claude-only features (prompt caching, adaptive thinking, task budgets, server-side fallbacks).
+
+### Logs and tracing
+
+- Logs are JSON lines ([pino](https://getpino.io)), readable in a terminal (`LOG_PRETTY=true`, the default in a terminal outside production). `LOG_LEVEL` sets the level. Every request gets an id, sent back as `X-Request-Id`, and each plan logs one `plan_finished` (or `plan_failed`) line with its model, calls, tokens, cost, time and credits.
+- For [LangSmith](https://smith.langchain.com) tracing, set `LANGSMITH_TRACING=true`, `LANGSMITH_API_KEY` and optionally `LANGSMITH_PROJECT`. Each plan becomes a trace with the topic check, every model call (messages, reply, tokens, cost) and every tool call (input and result). User ids are left out. Tracing is off unless set, and a tracing failure never stops a plan.
 
 ## Running
 
@@ -168,7 +188,7 @@ The app calls the API at `VITE_API_URL`, or `http://localhost:4000` when that is
 
 ## Deploying
 
-- **API:** runs on [Railway](https://railway.com), which deploys each push to `main` with `npm start`. Set the same variables as `server/.env` in the service's settings.
+- **API:** runs on [Railway](https://railway.com), which deploys each push to `main` with `npm start`. Set the same variables as `server/.env` in the service's settings. It needs Node.js 22.18 or newer, which `engines` in `package.json` asks for, because Node runs the TypeScript directly.
 - **Client:** runs on Netlify. Set `VITE_API_URL` to the deployed API's address, with no trailing slash, for example `https://api.example.com`. Vite bakes it in at build time, so on Netlify add it under Site configuration → Environment variables and redeploy. See `client/.env.example`.
 - **API (CORS):** the API accepts browser requests from any `localhost` port (and `127.0.0.1`), `https://coastercredithunter.netlify.app` and `https://hunter.themeparkatlas.app`. To allow more, such as a Netlify deploy preview, add them comma-separated in `CORS_ORIGINS` in `server/.env`. Requests from other sites get no CORS headers, so the browser blocks them. Requests without an `Origin`, like `curl` or health checks, aren't affected.
 - **Search engines:** the client is kept out of search results for now, in two ways:
@@ -176,7 +196,7 @@ The app calls the API at `VITE_API_URL`, or `http://localhost:4000` when that is
   - an `X-Robots-Tag: noindex, nofollow` header on every page from `client/public/_headers`, which Netlify reads.
 
   `client/public/robots.txt` deliberately allows crawling, because a crawler blocked by robots.txt never sees the noindex and can still list the bare URL. To go public, delete the meta tag and `_headers`.
-- **Proxies:** the rate limit needs each visitor's real IP, not the host's proxy. On Railway the API trusts one proxy hop automatically. Behind any other proxy, set `TRUST_PROXY` to the number of proxies in front of the API (see `src/lib/trustProxy.js`).
+- **Proxies:** the rate limit needs each visitor's real IP, not the host's proxy. On Railway the API trusts one proxy hop automatically. Behind any other proxy, set `TRUST_PROXY` to the number of proxies in front of the API (see `src/lib/trustProxy.ts`).
 - **Spend:** `DAILY_MAX_COST_USD` (default $2) caps what all visitors together can spend on Claude in a day (see Guardrails).
 
 The app streams progress while it plans (each tool step, plus a summary of Claude's reasoning) and has a Cancel button. In the finished plan, park and coaster names link to their Theme Park Atlas pages, and a map (Leaflet with OpenStreetMap tiles) shows each day's parks as numbered pins in a colour per day, with the day's driving route. Dashed grey lines are the moves between days; a dashed coloured line means no road route was available. Each park says whether its queue times come from recorded waits or the crowd-level guess, and coasters with recorded waits show their typical wait.
@@ -200,26 +220,29 @@ TEST_DATABASE_URL=postgresql://postgres:postgres@localhost:5433/credit_hunter_te
 
 The suite (`server/test/`, Node's built-in test runner) never spends Claude credits or touches real data:
 
-- Claude is replaced by a local fake server (`test/helpers/fakeClaude.js`) that replays scripted replies, streamed or not, and records every request.
-- Each database test seeds a small known world (`test/helpers/db.js`) inside a transaction and rolls it back afterwards.
+- Claude and OpenRouter are replaced by local fake servers (`test/helpers/fakeClaude.ts`, `test/helpers/fakeOpenRouter.ts`) that replay scripted replies, streamed or not, and record every request.
+- Each database test seeds a small known world (`test/helpers/db.ts`) inside a transaction and rolls it back afterwards.
 - OSRM is replaced by a stubbed `fetch`.
 
 What's covered:
 
-- `tools.test.js`: every tool, with its filters and edge cases.
-- `atlasLinks.test.js`: the Theme Park Atlas links.
-- `enrichItinerary.test.js`: coordinates, routes, queue sources and the queue-time maths.
-- `guard.test.js`: the topic guard.
-- `planner.test.js`: the planner loop, its request settings, tool errors and the spending limits.
-- `routes.test.js`: both endpoints, including streaming and every guardrail.
-- `rateLimit.test.js`: rate limiting.
-- `trustProxy.test.js`: the proxy setting, and that visitors behind the same proxy get their own rate limit.
-- `dailyBudget.test.js`: the daily spend cap, including plans stopped part-way and the reset at midnight UTC.
-- `cors.test.js`: allowed and blocked origins, preflight and response headers.
-- `unit.test.js`: date handling, cost estimates and error mapping.
-- `evalGraders.test.js`: the eval's checks, run against fixtures.
+- `tools.test.ts`: every tool, with its filters and edge cases.
+- `atlasLinks.test.ts`: the Theme Park Atlas links.
+- `enrichItinerary.test.ts`: coordinates, routes, queue sources and the queue-time maths.
+- `guard.test.ts`: the topic guard.
+- `planner.test.ts`: the planner loop, its request settings, tool errors and the spending limits.
+- `routes.test.ts`: both endpoints, including streaming and every guardrail.
+- `openrouter.test.ts`: the OpenRouter tool loop (streamed and not), its limits and errors, and picking a model through the API.
+- `observability.test.ts`: request ids, the log lines for each plan and `/health`.
+- `tracing.test.ts`: LangSmith traces, sent to a fake LangSmith endpoint.
+- `rateLimit.test.ts`: rate limiting.
+- `trustProxy.test.ts`: the proxy setting, and that visitors behind the same proxy get their own rate limit.
+- `dailyBudget.test.ts`: the daily spend cap, including plans stopped part-way and the reset at midnight UTC.
+- `cors.test.ts`: allowed and blocked origins, preflight and response headers.
+- `unit.test.ts`: date handling, cost estimates and error mapping.
+- `evalGraders.test.ts`: the eval's checks, run against fixtures.
 
-`npm test` also runs the client's tests (`client/src/*.test.js`), which check that the reasoning snippet is cut at a sentence or word boundary.
+`npm test` also runs the client's tests (`client/src/*.test.js`), which check the example plans and that the reasoning snippet is cut at a sentence or word boundary.
 
 ## Eval (opt-in, spends real credits)
 
@@ -227,12 +250,13 @@ What's covered:
 npm run eval -- --dry-run                         # list the cases, no Claude calls
 npm run eval -- --case amsterdam-may              # one case
 npm run eval -- --model claude-sonnet-5-5          # plan with a different model
+npm run eval -- --model openai/gpt-5.2             # or any OpenRouter model
 npm run eval                                      # all 8 cases
 ```
 
-`npm run eval` sends real trip requests (`server/eval/cases.js`) through the real topic check and planner, using your `server/.env` settings and the `DEFAULT_USER_ID` ride log (or `EVAL_USER_ID`). It never runs as part of `npm test`. Each plan is still capped by `PLAN_MAX_COST_USD`, so a full run of 8 cases costs at most 8 times that cap. On Sonnet 5.5 a plan costs about $0.20, so roughly $1.50 to $2 for all 8. Haiku 5.5's token prices are a twentieth of Sonnet's, so a Haiku run should cost cents. Use `--model` to compare models, and the results file name includes the model.
+`npm run eval` sends real trip requests (`server/eval/cases.ts`) through the real topic check and planner, using your `server/.env` settings and the `DEFAULT_USER_ID` ride log (or `EVAL_USER_ID`). It never runs as part of `npm test`. Each plan is still capped by `PLAN_MAX_COST_USD`, so a full run of 8 cases costs at most 8 times that cap. On Sonnet 5.5 a plan costs about $0.20, so roughly $1.50 to $2 for all 8. Haiku 5.5's token prices are a twentieth of Sonnet's, so a Haiku run should cost cents. Use `--model` to compare models, and the results file name includes the model.
 
-Each itinerary is checked in code (`server/eval/graders.js`) against the database and the routing service, with no model grading:
+Each itinerary is checked in code (`server/eval/graders.ts`) against the database and the routing service, with no model grading:
 
 - `plan_shape`: a plan was saved, with parks in it and no more days than asked for.
 - `dates`: every day is in the future, inside the month asked for, and not repeated.
@@ -286,9 +310,9 @@ Before any planning, each request goes through five checks, in this order:
 4. **Topic:** a quick Claude Haiku 5.5 check classifies the request as a theme park trip or not, using structured output. Off-topic requests and attempts to override the instructions get a 422 `off_topic` with a friendly message. If the check itself fails, the request is refused with a 503 `guard_unavailable` rather than let through.
 5. **Trip length:** the same check reads how long the trip is. Anything over `PLAN_MAX_TRIP_DAYS` (default 14) gets a 422 `trip_too_long`.
 
-The topic check also reads which month the trip is in, and the year if one is given. Code then turns that into real dates (`resolveTripWindow` in `src/lib/dates.js`). A month that has already passed this year means next year, so "May" asked in November means May next year. A year that's already past moves forward the same way. Claude gets that window in its first message, and the tools still reject past dates as a safety net.
+The topic check also reads which month the trip is in, and the year if one is given. Code then turns that into real dates (`resolveTripWindow` in `src/lib/dates.ts`). A month that has already passed this year means next year, so "May" asked in November means May next year. A year that's already past moves forward the same way. Claude gets that window in its first message, and the tools still reject past dates as a safety net.
 
-While a plan runs, it is also capped (see `server/src/agent/limits.js`):
+While a plan runs, it is also capped (see `server/src/agent/limits.ts`):
 
 - `PLAN_TIMEOUT_SECONDS` (default 180) aborts the whole run.
 - `PLAN_MAX_ITERATIONS` (default 15) caps the Claude calls in the tool loop.
@@ -301,8 +325,9 @@ The planner's system prompt also tells Claude to decline anything that isn't tri
 
 ## API endpoints
 
-- `GET /health` returns `{ "status": "ok", "uptime": <seconds> }`.
-- `POST /api/trips/plan` takes `{ "query": "I've got 4 days in May, flying into Amsterdam..." }`. An optional `userId` (a UUID) picks whose ride log to use; otherwise `DEFAULT_USER_ID` is used. It returns `{ answer, itinerary, stopReason, refusal, model, promptCache, limitReached, usage }`. `usage` is summed across every Claude call in the plan: `inputTokens`, `outputTokens`, `cacheReadTokens`, `cacheWriteTokens`, `apiCalls` and `estCostUsd`.
+- `GET /health` returns `{ status, uptime, version, checks: { database }, dailySpend: { spentUsd, limitUsd } }`: 200 when the database answers, 503 (`"degraded"`) when it doesn't.
+- `GET /api/models` returns `{ default, models: [{ id, provider }] }`, the models a plan request may pick.
+- `POST /api/trips/plan` takes `{ "query": "I've got 4 days in May, flying into Amsterdam..." }`. An optional `userId` (a UUID) picks whose ride log to use; otherwise `DEFAULT_USER_ID` is used. An optional `model` picks one of the models from `/api/models`. It returns `{ answer, itinerary, stopReason, refusal, model, provider, promptCache, limitReached, usage }`. `usage` is summed across every Claude call in the plan: `inputTokens`, `outputTokens`, `cacheReadTokens`, `cacheWriteTokens`, `apiCalls` and `estCostUsd`.
 - `POST /api/trips/plan/stream` takes the same body and streams progress as server-sent events. The React app uses this one. Closing the connection stops the run. The events are:
   - `thinking` and `text`, each `{ delta }`.
   - `tool_call`, `{ name }`, when Claude starts writing a tool call.
@@ -310,7 +335,7 @@ The planner's system prompt also tells Claude to decline anything that isn't tri
   - `tool_end`, `{ name, ok, summary }`, when a tool finishes. A failed step's summary is just "adjusting and trying again"; Claude sees the full error and usually corrects itself.
   - `done`, `{ result }`, with the same shape as `/plan`, or `error`, `{ error, code }`.
 
-Checks that fail before planning starts return a JSON error with a status code on either endpoint, not a stream. Errors are `{ error, code }`, where `error` is safe to show users. Besides the guardrail codes above (including `daily_budget_reached`), `code` can be `claude_auth`, `claude_rate_limited`, `claude_error` or `server_error`.
+Checks that fail before planning starts return a JSON error with a status code on either endpoint, not a stream. Errors are `{ error, code }`, where `error` is safe to show users. Besides the guardrail codes above (including `daily_budget_reached`), `code` can be `claude_auth`, `claude_rate_limited`, `claude_error`, `openrouter_auth`, `openrouter_rate_limited`, `openrouter_error` or `server_error`. Every response has an `X-Request-Id` header to match it to the logs.
 
 ```bash
 curl -X POST http://localhost:4000/api/trips/plan \
@@ -322,13 +347,15 @@ curl -X POST http://localhost:4000/api/trips/plan \
 
 All paths are inside `server/`.
 
-- `src/server.js` loads `.env` and starts listening.
-- `src/app.js` builds the Express app (routes, 404 and error handling).
-- `src/routes/trips.js` holds the two plan endpoints: rate limit, validation, topic check, then the planner.
-- `src/agent/topicGuard.js` is the Haiku topic, trip-length and month check.
-- `src/agent/tripPlanner.js` runs Claude with the SDK's tool runner, which calls tools and loops until Claude is done. It also enforces the limits and streams progress.
-- `src/agent/limits.js` holds the spending limits and the cost estimate.
-- `src/agent/tools/` holds the tools (skills) Claude can call. Each is a `betaZodTool` registered in `index.js`:
+- `src/server.ts` loads `.env` and starts listening.
+- `src/app.ts` builds the Express app (routes, 404 and error handling).
+- `src/routes/trips.ts` holds the two plan endpoints: rate limit, validation, topic check, then the planner.
+- `src/agent/topicGuard.ts` is the Haiku topic, trip-length and month check.
+- `src/agent/tripPlanner.ts` runs a plan: the system prompt, tools, progress events, limits and enrichment, shared by both providers. It picks the tool loop by model:
+  - `src/agent/providers/claude.ts` runs Claude with the SDK's tool runner, which calls tools and loops until Claude is done.
+  - `src/agent/providers/openrouter.ts` runs any other model through OpenRouter's OpenAI-compatible API, with its own tool loop.
+- `src/agent/limits.ts` holds the spending limits and the cost estimate.
+- `src/agent/tools/` holds the tools (skills) Claude can call. Each is a `betaZodTool` registered in `index.ts`:
   - `get_ride_log` returns the user's ridden coasters (`UserRiddenRides`).
   - `find_parks_near` lists operating parks within a radius, with operating and new-for-the-user coaster counts.
   - `get_coasters` lists a park's coasters with stats and filters (only new, exclude kiddie/junior, exclude family, minimum thrill level, coaster type, minimum height requirement). Coasters with recorded queue times include `queue` (typical wait, typical daily peak, days of data).
@@ -338,20 +365,24 @@ All paths are inside `server/`.
       - `queue_history`: the park's recorded waits in `RideQueueDays` (last 120 days, skipping days flagged as jump or stuck, counting only posted waits). The park's typical wait is scaled by the day's crowd level against the average crowd level on the recorded days (between 0.5x and 2.5x), then 10 minutes are added for riding and walking.
       - `crowd_estimate`: when the park has no recorded waits, a guess from the crowd level alone (15 minutes when quiet up to 75 at peak).
   - `get_travel_time` returns a drive-time and distance matrix for up to 10 points via OSRM (`OSRM_URL`; the default is the public demo server, which is rate limited). If OSRM is unreachable it falls back to straight-line estimates marked `estimated`.
-  - `save_itinerary` takes the final plan in a fixed JSON shape (see `ItinerarySchema` in `saveItinerary.js`). Each stop includes `conditions` (crowds, temperature, rain chance and a one-line summary) and `rideAll` (comfortable, tight or unlikely, with what to ride first). The plan is returned as `itinerary` in the response and isn't stored.
-- `src/lib/enrichItinerary.js` adds facts to a saved plan after Claude is done: the Atlas links, park coordinates, each stop's `queueSource`, each coaster's `typicalWaitMin`, and a `route` per day for the map.
-- `src/lib/queueHistory.js` reads `RideQueueDays` and works out the queue estimates.
-- `src/lib/routes.js` fetches driving routes from OSRM, with a straight-line fallback.
-- `src/lib/atlasLinks.js` adds Theme Park Atlas links to a saved plan, built from the database slugs: `parkUrl` on each stop and `url` on each coaster (`ATLAS_BASE_URL`, default `https://themeparkatlas.app`).
-- `src/lib/dates.js` holds today's date, the past-date check and `resolveTripWindow`.
-- `src/lib/cors.js` holds the CORS rules (allowed origins).
-- `src/lib/trustProxy.js` works out Express's `trust proxy` setting.
-- `src/lib/dailyBudget.js` keeps the day's estimated Claude spend for the daily cap.
-- `src/lib/errors.js` maps errors to safe messages, status codes and codes.
-- `src/lib/db.js` is the Postgres pool (`pg`).
-- `src/lib/anthropic.js` creates the Claude client and reads the Claude settings.
+  - `save_itinerary` takes the final plan in a fixed JSON shape (see `ItinerarySchema` in `saveItinerary.ts`). Each stop includes `conditions` (crowds, temperature, rain chance and a one-line summary) and `rideAll` (comfortable, tight or unlikely, with what to ride first). The plan is returned as `itinerary` in the response and isn't stored.
+- `src/lib/enrichItinerary.ts` adds facts to a saved plan after Claude is done: the Atlas links, park coordinates, each stop's `queueSource`, each coaster's `typicalWaitMin`, and a `route` per day for the map.
+- `src/lib/queueHistory.ts` reads `RideQueueDays` and works out the queue estimates.
+- `src/lib/routes.ts` fetches driving routes from OSRM, with a straight-line fallback.
+- `src/lib/atlasLinks.ts` adds Theme Park Atlas links to a saved plan, built from the database slugs: `parkUrl` on each stop and `url` on each coaster (`ATLAS_BASE_URL`, default `https://themeparkatlas.app`).
+- `src/lib/dates.ts` holds today's date, the past-date check and `resolveTripWindow`.
+- `src/lib/cors.ts` holds the CORS rules (allowed origins).
+- `src/lib/trustProxy.ts` works out Express's `trust proxy` setting.
+- `src/lib/dailyBudget.ts` keeps the day's estimated Claude spend for the daily cap.
+- `src/lib/errors.ts` maps errors to safe messages, status codes and codes.
+- `src/lib/db.ts` is the Postgres pool (`pg`).
+- `src/lib/anthropic.ts` creates the Claude client and reads the Claude settings.
+- `src/lib/openrouter.ts` creates the OpenRouter client.
+- `src/lib/models.ts` decides which models are allowed and which provider runs each.
+- `src/lib/logger.ts` and `src/lib/requestLogging.ts` are the JSON logs and request ids; `src/lib/health.ts` is the database check.
+- `src/lib/tracing.ts` is the optional LangSmith tracing.
 - `db/schema.sql` is the database schema; `db/seed.sql` is the demo data.
-- `scripts/setup-test-db.js` creates the test database.
+- `scripts/setup-test-db.ts` creates the test database.
 
 ## License
 
