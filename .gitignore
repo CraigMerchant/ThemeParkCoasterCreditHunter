@@ -23,3 +23,7 @@ Thumbs.db
 
 # Eval run results
 server/eval/results/
+
+# Full-size screen recordings (the README uses docs/demo.gif)
+screenrecord-full.gif
+screenrecord.mp4

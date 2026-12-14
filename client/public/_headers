@@ -1,0 +1,4 @@
+# Netlify response headers. Keeps every page out of search results for now.
+# To allow indexing, delete this file and the robots meta tag in index.html.
+/*
+  X-Robots-Tag: noindex, nofollow

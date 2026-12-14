@@ -1,11 +1,43 @@
 # Credit Hunter
 
-A trip planner for roller coaster fans. Claude plans trips that get you the most new coaster credits, using tools that read your ride log and park data from Postgres.
+[![CI](https://github.com/CraigMerchant/ThemeParkCoasterCreditHunter/actions/workflows/ci.yml/badge.svg)](https://github.com/CraigMerchant/ThemeParkCoasterCreditHunter/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-![Screen recording of the app](./screenrecord-small.gif)
+**An AI trip planner for roller coaster fans.** Tell it "4 days in May from Amsterdam, no kiddie coasters" and Claude plans the trip that gets you the most coasters you haven't ridden yet, using real park, opening-hours, weather, crowd and queue-time data.
 
-- `server/` is the Express API (Node.js, Claude SDK, Postgres).
-- `client/` is the React app (Vite), styled to match Theme Park Atlas.
+**Live demo: [hunter.themeparkatlas.app](https://hunter.themeparkatlas.app)**
+
+![Screen recording of the app](./docs/demo.gif)
+
+**Built with** Node.js, Express 5, the Claude API (tool use, streaming, prompt caching), Postgres, Zod, React 19, Vite, Leaflet and OSRM, with GitHub Actions for CI. The API runs on Railway and the app on Netlify.
+
+## What's interesting here
+
+- **An agent with real tools, not a chatbot.** Claude works the problem in a tool loop: it reads your ride log, finds parks in range, filters coasters, checks opening days, weather and crowds, works out drive times, then saves a plan in a strict JSON schema ([`tripPlanner.js`](server/src/agent/tripPlanner.js), [`tools/`](server/src/agent/tools/)).
+- **Facts come from code, not the model.** Dates are resolved in code ("May" asked in November means next May), and links, coordinates, routes and queue estimates are added after Claude is done, so the model can't invent them.
+- **Guardrails and cost control.** Rate limiting per visitor, a cheap Haiku topic check that fails closed, a trip-length limit, per-plan caps on time, calls and spend, and a daily spend cap for the whole API.
+- **Measured, not guessed.** An [eval](#eval-opt-in-spends-real-credits) runs 8 real trip requests and grades every plan in code against the database and the routing service. Haiku 5.5 passed 8/8 at about $0.008 a plan, 12 times cheaper than Sonnet for 5% fewer credits, which is why Haiku is the default.
+- **Tested without spending a cent.** 155 tests run against a local fake Claude server and a throwaway Postgres, with every database test in a rolled-back transaction. CI runs them on every push.
+- **A streaming UI.** Progress streams over server-sent events while Claude works (each tool step and a summary of its reasoning), then the itinerary and a day-by-day map.
+
+## Quick start
+
+You need Node.js 20 or newer, Docker (or your own Postgres) and an [Anthropic API key](https://console.anthropic.com).
+
+```bash
+npm run install:all
+docker compose up -d                  # Postgres on port 5433 with the schema and demo data
+cp server/.env.example server/.env
+```
+
+In `server/.env`, set `ANTHROPIC_API_KEY` and:
+
+```bash
+DATABASE_URL=postgresql://postgres:postgres@localhost:5433/credit_hunter
+DEFAULT_USER_ID=00000000-0000-4000-8000-000000000001   # the demo ride log
+```
+
+Then `npm run server` and `npm run client` in two terminals, and open http://localhost:5174. The demo data ([`server/db/seed.sql`](server/db/seed.sql)) covers six parks in the Netherlands, Belgium and Germany, so try a trip from Amsterdam. To run the tests without an API key, see [Tests](#tests).
 
 ## How it works
 
@@ -99,7 +131,7 @@ flowchart TD
 ```
 
 1. **React app:** you describe the trip.
-2. **API checks:** rate limit, length, then a quick Claude Haiku 5.5 check that the request is a park trip, how long it is and which month. Code turns the month into real future dates. Anything that fails gets a friendly error and Claude Sonnet is never called.
+2. **API checks:** rate limit, length, then a quick Claude Haiku 5.5 check that the request is a park trip, how long it is and which month. Code turns the month into real future dates. Anything that fails gets a friendly error and the planner is never called.
 3. **Planner:** Claude (Haiku 5.5 by default, or whichever `CLAUDE_MODEL` names) works out the trip in a loop, within the time, call and cost limits.
 4. **Skills:** each call reads Postgres (ride log, parks, coasters, calendars, weather, queue history) or OSRM (drive times).
 5. **Facts added in code:** once the plan is saved, the server adds the Atlas links, park coordinates, queue sources and driving routes.
@@ -107,7 +139,7 @@ flowchart TD
 
 ## Requirements
 
-Node.js 20 or newer, and a Postgres database. The test database setup also needs `pg_dump` and `psql` on your path.
+Node.js 20 or newer, and a Postgres database: `docker compose up -d` starts one with the schema ([`server/db/schema.sql`](server/db/schema.sql)) and demo data (see [Quick start](#quick-start)).
 
 ## Setup
 
@@ -136,9 +168,16 @@ The app calls the API at `VITE_API_URL`, or `http://localhost:4000` when that is
 
 ## Deploying
 
-- **Client:** set `VITE_API_URL` to the deployed API's address, with no trailing slash, for example `https://api.example.com`. Vite bakes it in at build time, so on Netlify add it under Site configuration → Environment variables and redeploy. See `client/.env.example`.
+- **API:** runs on [Railway](https://railway.com), which deploys each push to `main` with `npm start`. Set the same variables as `server/.env` in the service's settings.
+- **Client:** runs on Netlify. Set `VITE_API_URL` to the deployed API's address, with no trailing slash, for example `https://api.example.com`. Vite bakes it in at build time, so on Netlify add it under Site configuration → Environment variables and redeploy. See `client/.env.example`.
 - **API (CORS):** the API accepts browser requests from any `localhost` port (and `127.0.0.1`), `https://coastercredithunter.netlify.app` and `https://hunter.themeparkatlas.app`. To allow more, such as a Netlify deploy preview, add them comma-separated in `CORS_ORIGINS` in `server/.env`. Requests from other sites get no CORS headers, so the browser blocks them. Requests without an `Origin`, like `curl` or health checks, aren't affected.
-- Behind a reverse proxy, set Express `trust proxy` so the rate limit sees each visitor's real IP (see Guardrails).
+- **Search engines:** the client is kept out of search results for now, in two ways:
+  - a `<meta name="robots" content="noindex, nofollow">` tag in `client/index.html`;
+  - an `X-Robots-Tag: noindex, nofollow` header on every page from `client/public/_headers`, which Netlify reads.
+
+  `client/public/robots.txt` deliberately allows crawling, because a crawler blocked by robots.txt never sees the noindex and can still list the bare URL. To go public, delete the meta tag and `_headers`.
+- **Proxies:** the rate limit needs each visitor's real IP, not the host's proxy. On Railway the API trusts one proxy hop automatically. Behind any other proxy, set `TRUST_PROXY` to the number of proxies in front of the API (see `src/lib/trustProxy.js`).
+- **Spend:** `DAILY_MAX_COST_USD` (default $2) caps what all visitors together can spend on Claude in a day (see Guardrails).
 
 The app streams progress while it plans (each tool step, plus a summary of Claude's reasoning) and has a Cancel button. In the finished plan, park and coaster names link to their Theme Park Atlas pages, and a map (Leaflet with OpenStreetMap tiles) shows each day's parks as numbered pins in a colour per day, with the day's driving route. Dashed grey lines are the moves between days; a dashed coloured line means no road route was available. Each park says whether its queue times come from recorded waits or the crowd-level guess, and coasters with recorded waits show their typical wait.
 
@@ -149,7 +188,15 @@ npm run test:db:setup   # once, and again after schema changes
 npm test
 ```
 
-`test:db:setup` creates `theme_park_rides_test` (or `TEST_DATABASE_URL`) with the main database's schema and no data. It refuses to touch any database whose name doesn't end in `_test`.
+The tests need a Postgres server but no API key and no data. With `docker compose up -d` running, `server/.env` only needs:
+
+```bash
+TEST_DATABASE_URL=postgresql://postgres:postgres@localhost:5433/credit_hunter_test
+```
+
+`test:db:setup` creates that database (or `DATABASE_URL`'s name + `_test`) from [`server/db/schema.sql`](server/db/schema.sql), with no data. It refuses to touch any database whose name doesn't end in `_test`. To test against your real database's schema instead, run `npm run test:db:setup -- --from-database`, which copies `DATABASE_URL`'s schema with `pg_dump` (needs `pg_dump` and `psql` on your path).
+
+[CI](.github/workflows/ci.yml) runs the same suite on every push and pull request, against a Postgres service, plus Prettier, the client's lint and a production build.
 
 The suite (`server/test/`, Node's built-in test runner) never spends Claude credits or touches real data:
 
@@ -166,6 +213,8 @@ What's covered:
 - `planner.test.js`: the planner loop, its request settings, tool errors and the spending limits.
 - `routes.test.js`: both endpoints, including streaming and every guardrail.
 - `rateLimit.test.js`: rate limiting.
+- `trustProxy.test.js`: the proxy setting, and that visitors behind the same proxy get their own rate limit.
+- `dailyBudget.test.js`: the daily spend cap, including plans stopped part-way and the reset at midnight UTC.
 - `cors.test.js`: allowed and blocked origins, preflight and response headers.
 - `unit.test.js`: date handling, cost estimates and error mapping.
 - `evalGraders.test.js`: the eval's checks, run against fixtures.
@@ -229,12 +278,13 @@ Sonnet plans about 5% more credits and runs about 30% faster, at roughly 12 time
 
 ## Guardrails
 
-Before any planning, each request goes through four checks, in this order:
+Before any planning, each request goes through five checks, in this order:
 
-1. **Rate limit:** `PLAN_RATE_LIMIT` plans per `PLAN_RATE_WINDOW_MINUTES` per IP (default 10 per 15 minutes), or a 429 `rate_limited`. Behind a reverse proxy in production, set Express `trust proxy` so the limit uses the real client IP.
+1. **Rate limit:** `PLAN_RATE_LIMIT` plans per `PLAN_RATE_WINDOW_MINUTES` per IP (default 10 per 15 minutes), or a 429 `rate_limited`. Behind a proxy the limit uses the visitor's IP from `X-Forwarded-For`: automatic on Railway, otherwise set `TRUST_PROXY`.
 2. **Length:** the query must be 10 to 1000 characters, or a 400 `invalid_request`.
-3. **Topic:** a quick Claude Haiku 5.5 check classifies the request as a theme park trip or not, using structured output. Off-topic requests and attempts to override the instructions get a 422 `off_topic` with a friendly message. If the check itself fails, the request is refused with a 503 `guard_unavailable` rather than let through.
-4. **Trip length:** the same check reads how long the trip is. Anything over `PLAN_MAX_TRIP_DAYS` (default 14) gets a 422 `trip_too_long`.
+3. **Daily spend cap:** once the estimated Claude spend for the day, across all visitors, reaches `DAILY_MAX_COST_USD` (default $2), requests get a 503 `daily_budget_reached` until midnight UTC. Every Claude call counts, including the topic check and plans that a limit stopped part-way. The total is kept in memory, so it starts again when the server restarts. `0` turns it off.
+4. **Topic:** a quick Claude Haiku 5.5 check classifies the request as a theme park trip or not, using structured output. Off-topic requests and attempts to override the instructions get a 422 `off_topic` with a friendly message. If the check itself fails, the request is refused with a 503 `guard_unavailable` rather than let through.
+5. **Trip length:** the same check reads how long the trip is. Anything over `PLAN_MAX_TRIP_DAYS` (default 14) gets a 422 `trip_too_long`.
 
 The topic check also reads which month the trip is in, and the year if one is given. Code then turns that into real dates (`resolveTripWindow` in `src/lib/dates.js`). A month that has already passed this year means next year, so "May" asked in November means May next year. A year that's already past moves forward the same way. Claude gets that window in its first message, and the tools still reject past dates as a safety net.
 
@@ -260,7 +310,7 @@ The planner's system prompt also tells Claude to decline anything that isn't tri
   - `tool_end`, `{ name, ok, summary }`, when a tool finishes. A failed step's summary is just "adjusting and trying again"; Claude sees the full error and usually corrects itself.
   - `done`, `{ result }`, with the same shape as `/plan`, or `error`, `{ error, code }`.
 
-Checks that fail before planning starts return a JSON error with a status code on either endpoint, not a stream. Errors are `{ error, code }`, where `error` is safe to show users. Besides the guardrail codes above, `code` can be `claude_auth`, `claude_rate_limited`, `claude_error` or `server_error`.
+Checks that fail before planning starts return a JSON error with a status code on either endpoint, not a stream. Errors are `{ error, code }`, where `error` is safe to show users. Besides the guardrail codes above (including `daily_budget_reached`), `code` can be `claude_auth`, `claude_rate_limited`, `claude_error` or `server_error`.
 
 ```bash
 curl -X POST http://localhost:4000/api/trips/plan \
@@ -295,7 +345,14 @@ All paths are inside `server/`.
 - `src/lib/atlasLinks.js` adds Theme Park Atlas links to a saved plan, built from the database slugs: `parkUrl` on each stop and `url` on each coaster (`ATLAS_BASE_URL`, default `https://themeparkatlas.app`).
 - `src/lib/dates.js` holds today's date, the past-date check and `resolveTripWindow`.
 - `src/lib/cors.js` holds the CORS rules (allowed origins).
+- `src/lib/trustProxy.js` works out Express's `trust proxy` setting.
+- `src/lib/dailyBudget.js` keeps the day's estimated Claude spend for the daily cap.
 - `src/lib/errors.js` maps errors to safe messages, status codes and codes.
 - `src/lib/db.js` is the Postgres pool (`pg`).
 - `src/lib/anthropic.js` creates the Claude client and reads the Claude settings.
+- `db/schema.sql` is the database schema; `db/seed.sql` is the demo data.
 - `scripts/setup-test-db.js` creates the test database.
+
+## License
+
+[MIT](LICENSE)
