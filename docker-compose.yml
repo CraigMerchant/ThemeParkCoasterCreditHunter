@@ -1,0 +1,32 @@
+# Local Postgres with the Credit Hunter schema and demo data:
+#
+#   docker compose up -d
+#
+# Then in server/.env:
+#   DATABASE_URL=postgresql://postgres:postgres@localhost:5433/credit_hunter
+#   DEFAULT_USER_ID=00000000-0000-4000-8000-000000000001
+#
+# Port 5433 keeps it clear of a Postgres already running on 5432. The schema
+# and seed load only when the volume is first created; to reload them, run
+# `docker compose down -v` and start again.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: credit_hunter
+    ports:
+      - "5433:5432"
+    volumes:
+      - ./server/db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./server/db/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+      - credit-hunter-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d credit_hunter"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  credit-hunter-db:
