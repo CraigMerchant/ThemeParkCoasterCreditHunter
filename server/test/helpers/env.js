@@ -27,6 +27,9 @@ process.env.CLAUDE_MODEL = "claude-sonnet-5-5";
 process.env.GUARD_MODEL = "claude-haiku-5-5";
 process.env.CLAUDE_PROMPT_CACHE = "true";
 process.env.PLAN_RATE_LIMIT = process.env.PLAN_RATE_LIMIT_TEST || "1000";
+// The daily spend cap is off unless a test file turns it on.
+process.env.DAILY_MAX_COST_USD = process.env.DAILY_MAX_COST_USD_TEST || "0";
+process.env.TRUST_PROXY = process.env.TRUST_PROXY_TEST || "false";
 process.env.OSRM_URL = "http://osrm.test";
 process.env.DEFAULT_USER_ID = "11111111-1111-4111-8111-111111111111";
 

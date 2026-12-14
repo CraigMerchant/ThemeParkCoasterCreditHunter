@@ -2,8 +2,12 @@ import express from "express";
 import { errorCode, errorStatus, publicErrorMessage } from "./lib/errors.js";
 import tripsRouter from "./routes/trips.js";
 import { corsMiddleware } from "./lib/cors.js";
+import { trustProxySetting } from "./lib/trustProxy.js";
 
 const app = express();
+
+// So req.ip (and the rate limit) is the visitor, not the host's proxy.
+app.set("trust proxy", trustProxySetting());
 
 // Before everything else, so preflight (OPTIONS) requests and error responses
 // carry the CORS headers too.

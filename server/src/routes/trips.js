@@ -6,6 +6,7 @@ import { checkTopic } from "../agent/topicGuard.js";
 import { errorCode, publicErrorMessage } from "../lib/errors.js";
 import { LIMITS } from "../agent/limits.js";
 import { resolveTripWindow } from "../lib/dates.js";
+import { dailyBudget } from "../lib/dailyBudget.js";
 
 const router = Router();
 
@@ -65,9 +66,21 @@ async function readRequest(req, res) {
     return null;
   }
 
+  // Checked before the topic check, which is itself a Claude call.
+  if (dailyBudget.exhausted()) {
+    res.status(503).json({
+      error:
+        "Credit Hunter has planned all the trips it can for today. Please come back tomorrow.",
+      code: "daily_budget_reached",
+    });
+    return null;
+  }
+
   let verdict;
   try {
-    verdict = await checkTopic(parsed.data.query);
+    verdict = await checkTopic(parsed.data.query, {
+      onUsage: (usage, model) => dailyBudget.recordApiUsage(model, usage),
+    });
   } catch (err) {
     // Fail closed: if we can't check the request, don't run the planner.
     console.error(err);
@@ -94,7 +107,23 @@ async function readRequest(req, res) {
     month: verdict.month,
     year: verdict.year,
   });
-  return { query: parsed.data.query, userId, tripWindow, tripDays: verdict.tripDays };
+  return {
+    query: parsed.data.query,
+    userId,
+    tripWindow,
+    tripDays: verdict.tripDays,
+  };
+}
+
+// The planner reports its running total after each Claude call; add only
+// what's new to the day's spend, so a plan stopped part-way still counts.
+function trackSpend() {
+  let counted = 0;
+  return (usage) => {
+    if (usage.estCostUsd == null) return;
+    dailyBudget.record(usage.estCostUsd - counted);
+    counted = usage.estCostUsd;
+  };
 }
 
 // POST /api/trips/plan  { "query": "I've got 4 days in May..." }
@@ -108,6 +137,7 @@ router.post("/plan", async (req, res, next) => {
       userId,
       tripWindow: request.tripWindow,
       tripDays: request.tripDays,
+      onUsage: trackSpend(),
     });
     res.json(result);
   } catch (err) {
@@ -146,6 +176,7 @@ router.post("/plan/stream", async (req, res) => {
       userId: request.userId,
       tripWindow: request.tripWindow,
       tripDays: request.tripDays,
+      onUsage: trackSpend(),
       onEvent: send,
       signal: controller.signal,
     });
